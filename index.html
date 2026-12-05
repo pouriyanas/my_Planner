@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1E3A34" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Perpetual Personal Planner & Habit Dashboard</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #F4F6F5;
+      color: #1F2933;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    body.dark {
+      background-color: #0F1715;
+      color: #E5ECE9;
+    }
+    body.dark .card-surface {
+      background-color: #172320 !important;
+      border-color: #263A35 !important;
+      color: #E5ECE9 !important;
+    }
+    body.dark .sub-surface {
+      background-color: #1E2E2A !important;
+      border-color: #2E453F !important;
+      color: #D5E2DD !important;
+    }
+    body.dark input, body.dark select, body.dark textarea {
+      background-color: #1E2E2A !important;
+      border-color: #355049 !important;
+      color: #F0F5F3 !important;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 12px); }
+  </style>
+</head>
+<body class="min-h-screen pb-24 md:pb-10">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-[#1E3A34] text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div>
+          <h1 class="text-sm sm:text-base font-bold tracking-tight">پلنر شخصی دائمی</h1>
+          <p id="headerMonthLabel" class="text-[11px] text-[#C89B3C] font-medium">برنامه‌ریزی تمام‌ماه‌های سال</p>
+        </div>
+      </div>
+
+      <!-- Month Switcher & Actions -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <div class="flex items-center bg-white/10 rounded-xl px-1.5 py-1 gap-1" dir="ltr">
+          <button id="btnPrevMonth" type="button" class="px-2 py-0.5 text-xs font-bold hover:text-[#C89B3C]">‹</button>
+          <input id="monthPicker" type="month" class="bg-transparent text-white text-xs font-bold focus:outline-none cursor-pointer" />
+          <button id="btnNextMonth" type="button" class="px-2 py-0.5 text-xs font-bold hover:text-[#C89B3C]">›</button>
+        </div>
+        <button id="btnGoToday" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-xl bg-white/15 hover:bg-white/25 transition">امروز</button>
+        <button id="btnDarkToggle" type="button" class="px-2.5 py-1.5 text-xs rounded-xl bg-white/10 hover:bg-white/20 transition" title="حالت شب">🌙</button>
+        <button id="btnOpenSync" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-xl bg-[#C89B3C] text-[#1E3A34] hover:opacity-90 transition">Google Sheets</button>
+        <button id="btnExportMonthExcel" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-xl bg-[#3D6B5E] hover:bg-[#4c8273] transition">کارنامه اکسل</button>
+        <button id="btnOpenReset" type="button" class="px-2 py-1.5 text-xs rounded-xl bg-white/10 hover:bg-white/20 transition">ریست</button>
+      </div>
+    </div>
+
+    <!-- Desktop Tabs -->
+    <nav class="hidden md:flex max-w-5xl mx-auto px-4 border-t border-white/10 gap-1">
+      <button type="button" data-tab="today" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent hover:text-[#C89B3C] transition">برنامه و تیک امروز</button>
+      <button type="button" data-tab="dashboard" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent hover:text-[#C89B3C] transition">داشبورد تحلیلی</button>
+      <button type="button" data-tab="weekly" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent hover:text-[#C89B3C] transition">برنامه هفتگی و ویرایش</button>
+      <button type="button" data-tab="journal" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent hover:text-[#C89B3C] transition">ژورنال ترید و کار</button>
+      <button type="button" data-tab="review" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent hover:text-[#C89B3C] transition">بازبینی هفتگی</button>
+    </nav>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-4">
+
+    <!-- TAB 1: TODAY / HABIT TRACKER -->
+    <section id="tab-today" class="tab-panel space-y-4">
+      <div class="card-surface bg-white rounded-2xl p-3 shadow-sm border border-gray-200">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold text-gray-500">انتخاب روز (یا با کشیدن انگشت به چپ/راست جابه‌جا شوید)</span>
+          <span id="selectedDayBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#EAF2EF] text-[#1E3A34]"></span>
+        </div>
+        <div id="dayStrip" class="flex gap-2 overflow-x-auto no-scrollbar pb-1" dir="ltr"></div>
+      </div>
+
+      <!-- Daily Score Summary Card -->
+      <div class="bg-[#1E3A34] text-white rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-xs text-white/70">پیشرفت امروز</p>
+          <p id="todayScoreText" class="text-2xl font-bold text-[#C89B3C]">0%</p>
+        </div>
+        <div class="flex gap-2 sm:gap-3 text-center text-xs">
+          <div class="bg-white/10 rounded-xl px-3 py-1.5">
+            <div class="text-white/70">انجام</div>
+            <div id="todayDoneCount" class="font-bold text-sm text-emerald-300">0</div>
+          </div>
+          <div class="bg-white/10 rounded-xl px-3 py-1.5">
+            <div class="text-white/70">ناقص</div>
+            <div id="todayPartialCount" class="font-bold text-sm text-amber-300">0</div>
+          </div>
+          <div class="bg-white/10 rounded-xl px-3 py-1.5">
+            <div class="text-white/70">اسکیپ</div>
+            <div id="todaySkipCount" class="font-bold text-sm text-rose-300">0</div>
+          </div>
+          <div class="bg-white/10 rounded-xl px-3 py-1.5">
+            <div class="text-white/70">کل</div>
+            <div id="todayTotalCount" class="font-bold text-sm">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Ad-hoc Task for Today Only -->
+      <div class="card-surface bg-white rounded-2xl p-3.5 shadow-sm border border-gray-200">
+        <label for="newTaskInput" class="block text-xs font-bold mb-2">افزودن کار فوری فقط برای امروز</label>
+        <form id="addTaskForm" class="flex flex-wrap sm:flex-nowrap gap-2">
+          <input id="newTaskInput" type="text" placeholder="مثلاً: تمرین اضافی یا تماس مهم..." class="flex-1 min-w-[160px] px-3 py-2 text-sm rounded-xl border border-gray-300 focus:outline-none focus:border-[#3D6B5E]" />
+          <select id="newTaskCat" class="px-2.5 py-2 text-xs font-medium rounded-xl border border-gray-300 bg-[#FAF8F5]">
+            <option value="Learning Plan">Learning Plan</option>
+            <option value="UNI Plan">UNI Plan</option>
+            <option value="Exercise">Exercise</option>
+            <option value="Work">Work</option>
+            <option value="Studying">Studying</option>
+            <option value="Added / Extra">Added / Extra</option>
+          </select>
+          <button type="submit" class="px-4 py-2 text-sm font-bold rounded-xl bg-[#3D6B5E] text-white hover:bg-[#1E3A34] transition shrink-0">+ افزودن</button>
+        </form>
+      </div>
+
+      <!-- Task Categories -->
+      <div id="todayTasksContainer" class="space-y-3"></div>
+
+      <!-- Wellness & Sleep Log -->
+      <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-3">
+        <h3 class="text-sm font-bold">ثبت خواب، انرژی و حال روحی امروز</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="sleepInput" class="block text-xs opacity-75 mb-1">ساعت خواب (Sleep)</label>
+            <input id="sleepInput" type="number" step="0.5" min="0" max="16" placeholder="مثلاً 7.5" class="w-full px-3 py-2 text-sm rounded-xl border border-gray-300" />
+          </div>
+          <div>
+            <label for="energyInput" class="block text-xs opacity-75 mb-1">سطح انرژی (۱ تا ۵)</label>
+            <select id="energyInput" class="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 bg-white">
+              <option value="">انتخاب...</option>
+              <option value="5">5 — عالی</option>
+              <option value="4">4 — خوب</option>
+              <option value="3">3 — معمولی</option>
+              <option value="2">2 — کم</option>
+              <option value="1">1 — خسته</option>
+            </select>
+          </div>
+          <div>
+            <label for="moodInput" class="block text-xs opacity-75 mb-1">حال روحی (Mood)</label>
+            <select id="moodInput" class="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 bg-white">
+              <option value="">انتخاب...</option>
+              <option value="Great">Great</option>
+              <option value="Good">Good</option>
+              <option value="Okay">Okay</option>
+              <option value="Low">Low</option>
+              <option value="Stressed">Stressed</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="dailyNotesInput" class="block text-xs opacity-75 mb-1">یادداشت روزانه (Notes)</label>
+          <textarea id="dailyNotesInput" rows="2" placeholder="نکات مهم یا گزارش کوتاه امروز..." class="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="card-surface bg-white rounded-2xl p-3.5 shadow-sm border border-gray-200 text-center">
+          <div class="text-xs font-semibold opacity-70">کارهای انجام‌شده</div>
+          <div id="kpiDone" class="text-2xl font-bold text-[#3D6B5E] mt-1">0</div>
+          <div id="kpiSchedSub" class="text-[11px] opacity-60 mt-0.5">از 0 برنامه</div>
+        </div>
+        <div class="card-surface bg-white rounded-2xl p-3.5 shadow-sm border border-gray-200 text-center">
+          <div class="text-xs font-semibold opacity-70">میانگین پیشرفت</div>
+          <div id="kpiRate" class="text-2xl font-bold text-[#3D6B5E] mt-1">0.0%</div>
+          <div class="text-[11px] opacity-60 mt-0.5">ماه انتخاب‌شده</div>
+        </div>
+        <div class="card-surface bg-white rounded-2xl p-3.5 shadow-sm border border-gray-200 text-center">
+          <div class="text-xs font-semibold opacity-70">میانگین خواب / انرژی</div>
+          <div id="kpiSleep" class="text-2xl font-bold text-[#C89B3C] mt-1">0.0h</div>
+          <div id="kpiEnergySub" class="text-[11px] opacity-60 mt-0.5">انرژی: 0.0 / 5</div>
+        </div>
+        <div class="card-surface bg-white rounded-2xl p-3.5 shadow-sm border border-gray-200 text-center">
+          <div class="text-xs font-semibold opacity-70">سود/زیان ترید</div>
+          <div id="kpiPnl" class="text-2xl font-bold mt-1" dir="ltr">$0.00</div>
+          <div id="kpiWinSub" class="text-[11px] opacity-60 mt-0.5">Win Rate: 0.0%</div>
+        </div>
+      </div>
+
+      <!-- Streaks & UNI Deadlines -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-2.5">
+          <h3 class="text-sm font-bold">استریک‌های فعال (Streak)</h3>
+          <div id="streaksBox" class="grid grid-cols-2 gap-2 text-xs"></div>
+        </div>
+        <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">ددلاین پروژه‌های دانشگاه</h3>
+            <span class="text-[11px] opacity-60">تاریخ قابل ویرایش</span>
+          </div>
+          <div id="deadlinesBox" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Sleep & Workout Correlation Card -->
+      <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-2.5">
+        <h3 class="text-sm font-bold">تحلیل همبستگی خواب و ورزش با درس و ترید</h3>
+        <div id="correlationBox" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
+      </div>
+
+      <!-- Weekly & Category Tables -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 overflow-x-auto">
+          <h3 class="text-sm font-bold mb-3">خلاصه پیشرفت هفتگی</h3>
+          <table class="w-full text-xs text-right border-collapse">
+            <thead>
+              <tr class="sub-surface bg-[#EAF2EF] text-[#1E3A34]">
+                <th class="p-2">هفته</th>
+                <th class="p-2">کل</th>
+                <th class="p-2">انجام</th>
+                <th class="p-2">ناقص</th>
+                <th class="p-2">اسکیپ</th>
+                <th class="p-2">امتیاز</th>
+              </tr>
+            </thead>
+            <tbody id="dashWeeklyBody" class="divide-y divide-gray-200/50"></tbody>
+          </table>
+        </div>
+
+        <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 overflow-x-auto">
+          <h3 class="text-sm font-bold mb-3">عملکرد بر اساس دسته‌بندی</h3>
+          <table class="w-full text-xs text-right border-collapse">
+            <thead>
+              <tr class="sub-surface bg-[#EAF2EF] text-[#1E3A34]">
+                <th class="p-2">دسته‌بندی</th>
+                <th class="p-2">کل</th>
+                <th class="p-2">انجام</th>
+                <th class="p-2">اسکیپ</th>
+                <th class="p-2">نرخ %</th>
+              </tr>
+            </thead>
+            <tbody id="dashCatBody" class="divide-y divide-gray-200/50"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 5 Charts (Category Bar, Radar Life Balance, Daily Trend, Sleep Trend, Skip Reasons) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
+          <h3 class="text-xs font-bold mb-2">نرخ انجام بر اساس دسته‌بندی (%)</h3>
+          <div class="relative h-64"><canvas id="chartCategory"></canvas></div>
+        </div>
+        <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
+          <h3 class="text-xs font-bold mb-2">نمودار راداری تعادل زندگی (Life Balance Radar)</h3>
+          <div class="relative h-64"><canvas id="chartRadar"></canvas></div>
+        </div>
+        <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
+          <h3 class="text-xs font-bold mb-2">روند امتیاز روزانه ماه</h3>
+          <div class="relative h-64"><canvas id="chartDailyTrend"></canvas></div>
+        </div>
+        <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
+          <h3 class="text-xs font-bold mb-2">روند ساعت خواب روزانه (Sleep)</h3>
+          <div class="relative h-64"><canvas id="chartSleep"></canvas></div>
+        </div>
+        <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 md:col-span-2">
+          <h3 class="text-xs font-bold mb-2">تحلیل علل کارهای اسکیپ‌شده (Skip Reasons)</h3>
+          <div class="relative h-64"><canvas id="chartSkips"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: WEEKLY ROUTINE & SCHEDULE MANAGER -->
+    <section id="tab-weekly" class="tab-panel hidden space-y-4">
+      <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold">مدیریت برنامه هفتگی و فعالیت‌های تکرارشونده</h2>
+          <p class="text-xs opacity-70 mt-0.5">می‌توانید فعالیت جدید با انتخاب روزها و تعداد تکرار هفتگی بسازید، یا تمام فعالیت‌های موجود را ویرایش و حذف کنید.</p>
+        </div>
+        <button id="btnOpenAddRule" type="button" class="px-4 py-2 text-xs font-bold rounded-xl bg-[#1E3A34] text-white hover:bg-[#3D6B5E] transition">
+          + افزودن فعالیت برنامه‌ریزی‌شده
+        </button>
+      </div>
+
+      <!-- Active Recurring Rules List -->
+      <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-2.5">
+        <h3 class="text-xs font-bold opacity-80">برنامه‌های تکرارشونده اضافه‌شده توسط شما</h3>
+        <div id="customRulesList" class="space-y-2 text-xs"></div>
+      </div>
+
+      <!-- Week Selector & Editable 7-Day Cards -->
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="weekSelector"></div>
+      <div id="weeklyCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- TAB 4: WORK & TRADE JOURNAL -->
+    <section id="tab-journal" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="card-surface bg-white rounded-2xl p-3 shadow-sm border border-gray-200 text-center">
+          <div class="text-xs opacity-70">ساعات کار</div>
+          <div id="jKpiHours" class="text-xl font-bold mt-1">0.0</div>
+        </div>
+        <div class="card-surface bg-white rounded-2xl p-3 shadow-sm border border-gray-200 text-center">
+          <div class="text-xs opacity-70">تعداد ترید</div>
+          <div id="jKpiTrades" class="text-xl font-bold mt-1">0</div>
+        </div>
+        <div class="card-surface bg-white rounded-2xl p-3 shadow-sm border border-gray-200 text-center">
+          <div class="text-xs opacity-70">Win Rate</div>
+          <div id="jKpiWin" class="text-xl font-bold text-[#3D6B5E] mt-1">0.0%</div>
+        </div>
+        <div class="card-surface bg-white rounded-2xl p-3 shadow-sm border border-gray-200 text-center">
+          <div class="text-xs opacity-70">Net P&L</div>
+          <div id="jKpiPnl" class="text-xl font-bold mt-1" dir="ltr">$0.00</div>
+        </div>
+      </div>
+
+      <form id="tradeForm" class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-3">
+        <h3 class="text-sm font-bold">ثبت گزارش کار یا ترید جدید</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <input id="tDate" type="date" class="px-3 py-2 text-xs rounded-xl border border-gray-300" required />
+          <select id="tFocus" class="px-3 py-2 text-xs rounded-xl border border-gray-300 bg-white">
+            <option value="Trade">Trade</option>
+            <option value="Crypto">Crypto</option>
+            <option value="Review">Review</option>
+            <option value="Get Ready">Get Ready</option>
+            <option value="Other">Other</option>
+          </select>
+          <input id="tHours" type="number" step="0.5" min="0" placeholder="ساعت کار" class="px-3 py-2 text-xs rounded-xl border border-gray-300" />
+          <input id="tPair" type="text" placeholder="نماد / جفت‌ارز (BTC/USDT)" class="px-3 py-2 text-xs rounded-xl border border-gray-300" />
+          <select id="tDir" class="px-3 py-2 text-xs rounded-xl border border-gray-300 bg-white">
+            <option value="Long">Long</option>
+            <option value="Short">Short</option>
+            <option value="Spot">Spot</option>
+            <option value="N/A">N/A</option>
+          </select>
+          <input id="tPnl" type="number" step="0.01" placeholder="سود/زیان ($)" class="px-3 py-2 text-xs rounded-xl border border-gray-300" />
+          <select id="tOutcome" class="px-3 py-2 text-xs rounded-xl border border-gray-300 bg-white">
+            <option value="Win">Win</option>
+            <option value="Loss">Loss</option>
+            <option value="Breakeven">Breakeven</option>
+            <option value="No Trade">No Trade</option>
+          </select>
+          <select id="tRule" class="px-3 py-2 text-xs rounded-xl border border-gray-300 bg-white">
+            <option value="Yes">طبق پلن (Yes)</option>
+            <option value="No">خلاف پلن (No)</option>
+          </select>
+        </div>
+        <div class="flex gap-2">
+          <input id="tNote" type="text" placeholder="توضیحات تحلیل، گزارش کار یا احساسات ترید..." class="flex-1 px-3 py-2 text-xs rounded-xl border border-gray-300" />
+          <button type="submit" class="px-4 py-2 text-xs font-bold rounded-xl bg-[#1E3A34] text-white hover:bg-[#3D6B5E] transition shrink-0">ثبت</button>
+        </div>
+      </form>
+
+      <!-- Trade Breakdown by Pair & Weekday -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 overflow-x-auto">
+          <h3 class="text-xs font-bold mb-2">تحلیل ترید بر اساس نماد (Pair)</h3>
+          <table class="w-full text-xs text-right">
+            <thead><tr class="sub-surface bg-[#EAF2EF] text-[#1E3A34]"><th class="p-2">نماد</th><th class="p-2">تعداد</th><th class="p-2">Win %</th><th class="p-2">P&L</th></tr></thead>
+            <tbody id="tradeByPairBody" class="divide-y divide-gray-200/50"></tbody>
+          </table>
+        </div>
+        <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 overflow-x-auto">
+          <h3 class="text-xs font-bold mb-2">تحلیل ترید بر اساس روز هفته</h3>
+          <table class="w-full text-xs text-right">
+            <thead><tr class="sub-surface bg-[#EAF2EF] text-[#1E3A34]"><th class="p-2">روز</th><th class="p-2">تعداد</th><th class="p-2">Win %</th><th class="p-2">P&L</th></tr></thead>
+            <tbody id="tradeByDayBody" class="divide-y divide-gray-200/50"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tradeList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- TAB 5: WEEKLY REVIEW -->
+    <section id="tab-review" class="tab-panel hidden space-y-4">
+      <div id="reviewContainer" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="card-surface md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-gray-200 safe-bottom shadow-lg">
+    <div class="grid grid-cols-5 text-[11px] font-medium opacity-80">
+      <button type="button" data-tab="today" class="mob-tab-btn py-2.5 flex flex-col items-center gap-0.5"><span class="text-base">✅</span><span>امروز</span></button>
+      <button type="button" data-tab="dashboard" class="mob-tab-btn py-2.5 flex flex-col items-center gap-0.5"><span class="text-base">📊</span><span>داشبورد</span></button>
+      <button type="button" data-tab="weekly" class="mob-tab-btn py-2.5 flex flex-col items-center gap-0.5"><span class="text-base">📅</span><span>هفتگی</span></button>
+      <button type="button" data-tab="journal" class="mob-tab-btn py-2.5 flex flex-col items-center gap-0.5"><span class="text-base">📈</span><span>ژورنال</span></button>
+      <button type="button" data-tab="review" class="mob-tab-btn py-2.5 flex flex-col items-center gap-0.5"><span class="text-base">📝</span><span>بازبینی</span></button>
+    </div>
+  </nav>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-xl bg-[#1E3A34] text-white text-xs font-medium shadow-lg"></div>
+
+  <!-- Add / Edit Recurring Rule Modal -->
+  <div id="ruleModal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+    <div class="card-surface bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
+      <h3 id="ruleModalTitle" class="text-base font-bold">افزودن فعالیت برنامه‌ریزی‌شده</h3>
+      <form id="ruleForm" class="space-y-3 text-xs">
+        <input type="hidden" id="ruleEditId" value="" />
+        <div>
+          <label class="block font-semibold mb-1">اسم فعالیت</label>
+          <input id="ruleName" type="text" required placeholder="مثلاً: مرور پروژه X" class="w-full px-3 py-2 rounded-xl border border-gray-300" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold mb-1">دسته مد نظر</label>
+            <select id="ruleCat" class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white">
+              <option value="UNI Plan">UNI Plan</option>
+              <option value="Learning Plan">Learning Plan</option>
+              <option value="Exercise">Exercise</option>
+              <option value="Work">Work</option>
+              <option value="God">God</option>
+              <option value="Nutrition">Nutrition</option>
+              <option value="Language">Language</option>
+              <option value="Free time">Free time</option>
+              <option value="Studying">Studying</option>
+              <option value="Added / Extra">Added / Extra</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">تعداد تکرار (هفته)</label>
+            <input id="ruleRepeat" type="number" min="0" placeholder="مثلاً 2 (0 = همیشگی)" value="2" class="w-full px-3 py-2 rounded-xl border border-gray-300" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">شروع از تاریخ</label>
+          <input id="ruleStartDate" type="date" class="w-full px-3 py-2 rounded-xl border border-gray-300" required />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1.5">روزهای هفته</label>
+          <div class="flex flex-wrap gap-1.5" dir="ltr">
+            <label class="px-2.5 py-1.5 rounded-lg border cursor-pointer flex items-center gap-1"><input type="checkbox" class="rule-day-cb" value="6" />Sat</label>
+            <label class="px-2.5 py-1.5 rounded-lg border cursor-pointer flex items-center gap-1"><input type="checkbox" class="rule-day-cb" value="0" />Sun</label>
+            <label class="px-2.5 py-1.5 rounded-lg border cursor-pointer flex items-center gap-1"><input type="checkbox" class="rule-day-cb" value="1" />Mon</label>
+            <label class="px-2.5 py-1.5 rounded-lg border cursor-pointer flex items-center gap-1"><input type="checkbox" class="rule-day-cb" value="2" />Tue</label>
+            <label class="px-2.5 py-1.5 rounded-lg border cursor-pointer flex items-center gap-1"><input type="checkbox" class="rule-day-cb" value="3" />Wed</label>
+            <label class="px-2.5 py-1.5 rounded-lg border cursor-pointer flex items-center gap-1"><input type="checkbox" class="rule-day-cb" value="4" />Thu</label>
+            <label class="px-2.5 py-1.5 rounded-lg border cursor-pointer flex items-center gap-1"><input type="checkbox" class="rule-day-cb" value="5" />Fri</label>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="btnCancelRule" type="button" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-700">انصراف</button>
+          <button type="submit" class="px-4 py-2 font-bold rounded-xl bg-[#1E3A34] text-white">ذخیره برنامه</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Base Template Item Modal -->
+  <div id="editTplModal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+    <div class="card-surface bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl text-xs">
+      <h3 class="text-base font-bold">ویرایش یا حذف فعالیت هفتگی</h3>
+      <input type="hidden" id="editTplWeekday" />
+      <input type="hidden" id="editTplCat" />
+      <input type="hidden" id="editTplOldName" />
+      <div>
+        <label class="block font-semibold mb-1">نام جدید فعالیت</label>
+        <input id="editTplNewName" type="text" class="w-full px-3 py-2 rounded-xl border border-gray-300" />
+      </div>
+      <div class="flex justify-between items-center gap-2 pt-1">
+        <button id="btnDeleteTplItem" type="button" class="px-3.5 py-2 font-bold rounded-xl bg-rose-600 text-white">حذف از این روز</button>
+        <div class="flex gap-2">
+          <button id="btnCancelTpl" type="button" class="px-3.5 py-2 rounded-xl bg-gray-100 text-gray-700">لغو</button>
+          <button id="btnSaveTpl" type="button" class="px-4 py-2 font-bold rounded-xl bg-[#1E3A34] text-white">ذخیره</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skip Reason Modal -->
+  <div id="skipModal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+    <div class="card-surface bg-white rounded-2xl max-w-xs w-full p-5 space-y-3 shadow-xl text-xs">
+      <h3 class="text-sm font-bold">علت Skip شدن کار</h3>
+      <input type="hidden" id="skipTargetKey" />
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" data-skip-reason="خستگی" class="skip-reason-btn px-3 py-2 rounded-xl border font-semibold hover:bg-rose-50">خستگی</button>
+        <button type="button" data-skip-reason="کمبود وقت" class="skip-reason-btn px-3 py-2 rounded-xl border font-semibold hover:bg-rose-50">کمبود وقت</button>
+        <button type="button" data-skip-reason="برنامه غیرمنتظره" class="skip-reason-btn px-3 py-2 rounded-xl border font-semibold hover:bg-rose-50">برنامه غیرمنتظره</button>
+        <button type="button" data-skip-reason="سایر" class="skip-reason-btn px-3 py-2 rounded-xl border font-semibold hover:bg-rose-50">سایر</button>
+      </div>
+      <button id="btnCancelSkip" type="button" class="w-full py-2 rounded-xl bg-gray-100 text-gray-700">بستن</button>
+    </div>
+  </div>
+
+  <!-- Two-Way Google Sheets Sync Modal -->
+  <div id="syncModal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+    <div class="card-surface bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
+      <h3 class="text-base font-bold">همگام‌سازی دوطرفه با Google Sheets</h3>
+      <p class="text-xs opacity-75 leading-relaxed">
+        آدرس <b>Web app URL</b> (ختم‌شده به <code>/exec</code>) را وارد کنید. می‌توانید هم اطلاعات را به شیت بفرستید (Push) و هم از شیت دریافت کنید (Pull).
+      </p>
+      <input id="syncUrlInput" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-300" />
+      <div id="syncStatusText" class="text-[11px] opacity-75"></div>
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <div class="flex gap-1.5">
+          <button id="btnSyncNow" type="button" class="px-3 py-2 text-xs font-bold rounded-xl bg-[#3D6B5E] text-white">ارسال (Push)</button>
+          <button id="btnPullNow" type="button" class="px-3 py-2 text-xs font-bold rounded-xl bg-[#C89B3C] text-[#1E3A34]">دریافت (Pull)</button>
+        </div>
+        <div class="flex gap-1.5">
+          <button id="btnCloseSync" type="button" class="px-3 py-2 text-xs rounded-xl bg-gray-100 text-gray-700">بستن</button>
+          <button id="btnSaveSync" type="button" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-[#1E3A34] text-white">ذخیره</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+    <div class="card-surface bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl">
+      <h3 class="text-base font-bold">بازنشانی اطلاعات</h3>
+      <p class="text-xs opacity-75">تمام تیک‌ها، قوانین تکرارشونده، خواب و ژورنال ترید به حالت اولیه برگردانده شوند؟</p>
+      <div class="flex justify-end gap-2">
+        <button id="btnCancelReset" type="button" class="px-4 py-2 text-xs rounded-xl bg-gray-100 text-gray-700">انصراف</button>
+        <button id="btnConfirmReset" type="button" class="px-4 py-2 text-xs font-bold rounded-xl bg-rose-600 text-white">بله، پاک شود</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "perpetual_planner_v2";
+    const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+    const CAT_COLORS = {
+      "UNI Plan": { bg: "bg-[#DCE8F2]", text: "text-[#1D3557]" },
+      "Learning Plan": { bg: "bg-[#E8E2F4]", text: "text-[#3C2A63]" },
+      "Exercise": { bg: "bg-[#D8EFE2]", text: "text-[#1B4332]" },
+      "Work": { bg: "bg-[#FCE8D5]", text: "text-[#7C3D12]" },
+      "God": { bg: "bg-[#F5E6CC]", text: "text-[#5C4018]" },
+      "Nutrition": { bg: "bg-[#E2F0CB]", text: "text-[#2D4A1E]" },
+      "Language": { bg: "bg-[#D9EEF3]", text: "text-[#164E63]" },
+      "Free time": { bg: "bg-[#F9E2E7]", text: "text-[#6B2135]" },
+      "Studying": { bg: "bg-[#E6E8EC]", text: "text-[#2D3748]" },
+      "Added / Extra": { bg: "bg-[#E8E2F4]", text: "text-[#3C2A63]" }
+    };
+
+    const DEFAULT_TEMPLATE = {
+      6: {
+        "UNI Plan": ["Accounting", "Def"],
+        "Exercise": ["Workout"],
+        "Work": ["Crypto"],
+        "God": ["Meditation", "Thank", "Think"],
+        "Nutrition": ["Multivitamin", "Breakfast", "Lunch", "Powder", "Pill", "Potato", "Dinner", "Magnesium"],
+        "Language": ["10 Min News", "Beginner", "4 Lesson WS"],
+        "Free time": ["Call Sister", "Call Mom", "Call Dad"],
+        "Studying": ["14 Page Facilities", "10 Page Statistics"]
+      },
+      0: {
+        "UNI Plan": ["QCM", "PP"],
+        "Exercise": ["Workout"],
+        "Work": ["Review", "Get Ready"],
+        "God": ["Meditation", "Thank", "Think"],
+        "Nutrition": ["Multivitamin", "Breakfast", "Lunch", "Powder", "Pill", "Potato", "Dinner", "Magnesium"],
+        "Language": ["10 Min News", "Beginner", "4 Lesson WS"],
+        "Free time": ["Call Sister", "Call Mom", "Call Dad"],
+        "Studying": ["14 Page Facilities", "10 Page Statistics"]
+      },
+      1: {
+        "UNI Plan": ["Accounting", "QCM"],
+        "Exercise": ["Shower"],
+        "Work": ["Trade"],
+        "God": ["Meditation", "Thank", "Think"],
+        "Nutrition": ["Multivitamin", "Breakfast", "Lunch", "Powder", "Pill", "Potato", "Dinner", "Magnesium"],
+        "Language": ["10 Min News", "Beginner", "4 Lesson WS"],
+        "Free time": ["Call Sister", "Call Mom", "Call Dad"],
+        "Studying": ["14 Page Facilities", "10 Page Statistics"]
+      },
+      2: {
+        "UNI Plan": ["Persian", "PP"],
+        "Exercise": [],
+        "Work": ["Trade"],
+        "God": ["Meditation", "Thank", "Think"],
+        "Nutrition": ["Multivitamin", "Breakfast", "Lunch", "Powder", "Pill", "Potato", "Dinner", "Magnesium"],
+        "Language": ["10 Min News", "Beginner", "4 Lesson WS"],
+        "Free time": ["Call Sister", "Call Mom", "Call Dad"],
+        "Studying": []
+      },
+      3: {
+        "UNI Plan": ["Revolution", "Def", "Def Training", "Simulation", "Simulation Project"],
+        "Exercise": [],
+        "Work": ["Trade"],
+        "God": ["Meditation", "Thank", "Think"],
+        "Nutrition": ["Multivitamin", "Breakfast", "Lunch", "Powder", "Pill", "Potato", "Dinner", "Magnesium"],
+        "Language": ["10 Min News", "Beginner", "4 Lesson WS"],
+        "Free time": ["Call Sister", "Call Mom", "Call Dad"],
+        "Studying": []
+      },
+      4: {
+        "UNI Plan": ["QCM Project", "QCM", "Def"],
+        "Exercise": ["Workout"],
+        "Work": ["Trade"],
+        "God": ["Meditation", "Thank", "Think"],
+        "Nutrition": ["Multivitamin", "Breakfast", "Lunch", "Powder", "Pill", "Potato", "Dinner", "Magnesium"],
+        "Language": ["10 Min News", "Beginner", "4 Lesson WS"],
+        "Free time": ["Call Sister", "Call Mom", "Call Dad"],
+        "Studying": ["14 Page Facilities", "10 Page Statistics"]
+      },
+      5: {
+        "UNI Plan": ["Accounting Project", "PP Project"],
+        "Exercise": ["Workout", "Shower"],
+        "Work": ["Trade"],
+        "God": ["Meditation", "Thank", "Think"],
+        "Nutrition": ["Multivitamin", "Breakfast", "Lunch", "Powder", "Pill", "Potato", "Dinner", "Magnesium"],
+        "Language": ["10 Min News", "Review Headway", "Review WS", "3 Basic Grammar"],
+        "Free time": ["Call Sister", "Call Mom", "Call Dad"],
+        "Studying": ["14 Page Facilities", "10 Page Statistics"]
+      }
+    };
+
+    const FIXED_40_TASKS = [
+      ["UNI Plan","Accounting"],["UNI Plan","Def"],["UNI Plan","QCM"],["UNI Plan","PP"],
+      ["UNI Plan","Persian"],["UNI Plan","Revolution"],["UNI Plan","Def Training"],["UNI Plan","Simulation"],
+      ["UNI Plan","Simulation Project"],["UNI Plan","QCM Project"],["UNI Plan","Accounting Project"],["UNI Plan","PP Project"],
+      ["Exercise","Workout"],["Exercise","Shower"],
+      ["Work","Crypto"],["Work","Review"],["Work","Get Ready"],["Work","Trade"],
+      ["God","Meditation"],["God","Thank"],["God","Think"],
+      ["Nutrition","Multivitamin"],["Nutrition","Breakfast"],["Nutrition","Lunch"],["Nutrition","Powder"],
+      ["Nutrition","Pill"],["Nutrition","Potato"],["Nutrition","Dinner"],["Nutrition","Magnesium"],
+      ["Language","10 Min News"],["Language","Beginner"],["Language","4 Lesson WS"],
+      ["Language","Review Headway"],["Language","Review WS"],["Language","3 Basic Grammar"],
+      ["Free time","Call Sister"],["Free time","Call Mom"],["Free time","Call Dad"],
+      ["Studying","14 Page Facilities"],["Studying","10 Page Statistics"]
+    ];
+
+    function getTodayIso() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    function createInitialState() {
+      const todayIso = getTodayIso();
+      return {
+        currentMonth: todayIso.slice(0, 7),
+        selectedDate: todayIso,
+        selectedWeek: 1,
+        activeTab: "today",
+        darkMode: false,
+        syncUrl: "",
+        baseTemplate: JSON.parse(JSON.stringify(DEFAULT_TEMPLATE)),
+        recurringRules: [], // { id, name, cat, days: [0..6], repeatWeeks: 0|N, startDate }
+        statuses: {},       // { "YYYY-MM-DD::cat::name": "Done"|"Partial"|"Skip" }
+        skipReasons: {},    // { "YYYY-MM-DD::cat::name": "خستگی"|"کمبود وقت"|... }
+        extraTasks: {},     // { "YYYY-MM-DD": [{ id, cat, name }] }
+        wellness: {},       // { "YYYY-MM-DD": { sleep, energy, mood, notes } }
+        trades: [],
+        reviews: {},        // { "YYYY-MM::w": { wins, obstacles, lessons, priorities, rating } }
+        deadlines: [
+          { name: "Accounting Project", date: "2026-12-25" },
+          { name: "PP Project", date: "2026-12-27" },
+          { name: "QCM Project", date: "2026-12-28" },
+          { name: "Simulation Project", date: "2026-12-30" }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let charts = {};
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const init = createInitialState();
+          return {
+            ...init,
+            ...parsed,
+            currentMonth: getTodayIso().slice(0, 7),
+            selectedDate: getTodayIso()
+          };
+        }
+      } catch (e) {}
+      return createInitialState();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      scheduleAutoSync();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function getMonthDays(ym) {
+      const [y, m] = ym.split("-").map(Number);
+      const count = new Date(y, m, 0).getDate();
+      const arr = [];
+      for (let d = 1; d <= count; d++) {
+        const dt = new Date(y, m - 1, d);
+        const iso = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const wk = Math.floor((d - 1) / 7) + 1;
+        arr.push({ day: d, iso, weekday: dt.getDay(), dayName: DAY_NAMES[dt.getDay()], week: Math.min(wk, 5) });
+      }
+      return arr;
+    }
+
+    function ruleAppliesToDay(rule, dayIso, weekday) {
+      if (!rule.days.includes(weekday)) return false;
+      if (dayIso < rule.startDate) return false;
+      if (!rule.repeatWeeks || Number(rule.repeatWeeks) <= 0) return true;
+      const startMs = new Date(rule.startDate + "T00:00:00").getTime();
+      const dayMs = new Date(dayIso + "T00:00:00").getTime();
+      const diffDays = Math.floor((dayMs - startMs) / 86400000);
+      return diffDays < Number(rule.repeatWeeks) * 7;
+    }
+
+    function getTasksForDay(dayObj) {
+      const tpl = state.baseTemplate[dayObj.weekday] || {};
+      const list = [];
+      Object.keys(tpl).forEach(cat => {
+        (tpl[cat] || []).forEach(name => {
+          list.push({ key: `${dayObj.iso}::${cat}::${name}`, cat, name, isExtra: false, source: "base" });
+        });
+      });
+      (state.recurringRules || []).forEach(rule => {
+        if (ruleAppliesToDay(rule, dayObj.iso, dayObj.weekday)) {
+          list.push({ key: `${dayObj.iso}::${rule.cat}::${rule.name}`, cat: rule.cat, name: rule.name, isExtra: true, source: "rule" });
+        }
+      });
+      (state.extraTasks[dayObj.iso] || []).forEach(ex => {
+        list.push({ key: `${dayObj.iso}::extra::${ex.id}`, id: ex.id, cat: ex.cat || "Added / Extra", name: ex.name, isExtra: true, source: "adhoc" });
+      });
+      return list;
+    }
+
+    function getDayMetrics(dayObj) {
+      const tasks = getTasksForDay(dayObj);
+      let done = 0, partial = 0, skip = 0;
+      tasks.forEach(t => {
+        const st = state.statuses[t.key];
+        if (st === "Done") done++;
+        else if (st === "Partial") partial++;
+        else if (st === "Skip") skip++;
+      });
+      const total = tasks.length;
+      return { total, done, partial, skip, pct: total > 0 ? (done / total) * 100 : 0 };
+    }
+
+    function applyTheme() {
+      document.body.classList.toggle("dark", !!state.darkMode);
+      document.getElementById("btnDarkToggle").textContent = state.darkMode ? "☀️" : "🌙";
+    }
+
+    function updateMonthHeader() {
+      document.getElementById("monthPicker").value = state.currentMonth;
+      const [y, m] = state.currentMonth.split("-").map(Number);
+      const label = new Date(y, m - 1, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+      document.getElementById("headerMonthLabel").textContent = `${label} • برنامه‌ریزی دائمی`;
+      const days = getMonthDays(state.currentMonth);
+      if (!days.some(d => d.iso === state.selectedDate)) {
+        state.selectedDate = days[0].iso;
+      }
+      document.getElementById("tDate").value = state.selectedDate;
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById(`tab-${tabId}`).classList.remove("hidden");
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle("border-[#C89B3C]", active);
+        btn.classList.toggle("text-[#C89B3C]", active);
+        btn.classList.toggle("border-transparent", !active);
+      });
+      document.querySelectorAll(".mob-tab-btn").forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle("text-[#3D6B5E]", active);
+        btn.classList.toggle("font-bold", active);
+      });
+
+      if (tabId === "today") renderToday();
+      if (tabId === "dashboard") renderDashboard();
+      if (tabId === "weekly") renderWeekly();
+      if (tabId === "journal") renderJournal();
+      if (tabId === "review") renderReviews();
+    }
+
+    function renderToday() {
+      const days = getMonthDays(state.currentMonth);
+      const dayObj = days.find(d => d.iso === state.selectedDate) || days[0];
+      document.getElementById("selectedDayBadge").textContent = `${dayObj.dayName} • ${dayObj.iso} (W${dayObj.week})`;
+
+      document.getElementById("dayStrip").innerHTML = days.map(d => {
+        const active = d.iso === dayObj.iso;
+        const m = getDayMetrics(d);
+        return `
+          <button type="button" data-date="${d.iso}" class="shrink-0 px-3 py-1.5 rounded-xl border text-center transition ${active ? 'bg-[#1E3A34] text-white border-[#1E3A34]' : 'sub-surface bg-[#FAF8F5] border-gray-200 hover:border-[#3D6B5E]'}">
+            <div class="text-[10px] opacity-75">${d.dayName}</div>
+            <div class="text-xs font-bold">${d.day}</div>
+            <div class="text-[10px] ${active ? 'text-[#C89B3C]' : 'text-[#3D6B5E]'}">${Math.round(m.pct)}%</div>
+          </button>
+        `;
+      }).join("");
+
+      const metrics = getDayMetrics(dayObj);
+      document.getElementById("todayScoreText").textContent = `${metrics.pct.toFixed(0)}%`;
+      document.getElementById("todayDoneCount").textContent = metrics.done;
+      document.getElementById("todayPartialCount").textContent = metrics.partial;
+      document.getElementById("todaySkipCount").textContent = metrics.skip;
+      document.getElementById("todayTotalCount").textContent = metrics.total;
+
+      const tasks = getTasksForDay(dayObj);
+      const grouped = {};
+      tasks.forEach(t => { if (!grouped[t.cat]) grouped[t.cat] = []; grouped[t.cat].push(t); });
+
+      document.getElementById("todayTasksContainer").innerHTML = Object.keys(grouped).map(cat => {
+        const style = CAT_COLORS[cat] || CAT_COLORS["Added / Extra"];
+        const rows = grouped[cat].map(t => {
+          const st = state.statuses[t.key] || "";
+          const reason = state.skipReasons[t.key] || "";
+          return `
+            <div class="flex items-center justify-between gap-2 py-2 border-b border-gray-200/40 last:border-0">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-sm font-medium truncate" dir="auto">${escapeHtml(t.name)}</span>
+                ${reason && st === "Skip" ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">${escapeHtml(reason)}</span>` : ""}
+                ${t.source === "adhoc" ? `<button type="button" data-del-extra="${t.id}" class="text-[11px] text-rose-500 px-1">حذف</button>` : ""}
+              </div>
+              <div class="flex items-center gap-1 shrink-0" dir="ltr">
+                <button type="button" data-status-key="${t.key}" data-status-val="Done" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg border transition ${st === 'Done' ? 'bg-[#D1E7DD] text-[#0F5132] border-[#0F5132]' : 'opacity-70 border-gray-300'}">Done</button>
+                <button type="button" data-status-key="${t.key}" data-status-val="Partial" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg border transition ${st === 'Partial' ? 'bg-[#FFF3CD] text-[#664D03] border-[#664D03]' : 'opacity-70 border-gray-300'}">Partial</button>
+                <button type="button" data-status-key="${t.key}" data-status-val="Skip" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg border transition ${st === 'Skip' ? 'bg-[#F8D7DA] text-[#842029] border-[#842029]' : 'opacity-70 border-gray-300'}">Skip</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="card-surface bg-white rounded-2xl p-3.5 shadow-sm border border-gray-200">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${style.bg} ${style.text}" dir="ltr">${cat}</span>
+              <button type="button" data-batch-cat="${cat}" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#EAF2EF] text-[#1E3A34] hover:bg-[#3D6B5E] hover:text-white transition">✓ تیک کل دسته</button>
+            </div>
+            <div>${rows}</div>
+          </div>
+        `;
+      }).join("");
+
+      const w = state.wellness[dayObj.iso] || {};
+      document.getElementById("sleepInput").value = w.sleep ?? "";
+      document.getElementById("energyInput").value = w.energy ?? "";
+      document.getElementById("moodInput").value = w.mood ?? "";
+      document.getElementById("dailyNotesInput").value = w.notes ?? "";
+    }
+
+    function calcHabitStreak(habitName) {
+      const days = getMonthDays(state.currentMonth);
+      let cur = 0, best = 0;
+      days.forEach(d => {
+        const tasks = getTasksForDay(d).filter(t => t.name === habitName);
+        if (!tasks.length) return;
+        const done = tasks.some(t => state.statuses[t.key] === "Done");
+        if (done) { cur++; best = Math.max(best, cur); }
+        else { cur = 0; }
+      });
+      return { cur, best };
+    }
+
+    function renderDashboard() {
+      const days = getMonthDays(state.currentMonth);
+      let totalSched = 0, totalDone = 0, sleepSum = 0, sleepCnt = 0, energySum = 0, energyCnt = 0;
+      const weekStats = {};
+      const catStats = {};
+      Object.keys(CAT_COLORS).forEach(c => { catStats[c] = { sched: 0, done: 0, partial: 0, skip: 0 }; });
+      const skipReasonCounts = { "خستگی": 0, "کمبود وقت": 0, "برنامه غیرمنتظره": 0, "سایر": 0 };
+
+      const dailyLabels = [], dailyScores = [], dailySleeps = [];
+      let hiSleepUniDone = 0, hiSleepUniTot = 0, loSleepUniDone = 0, loSleepUniTot = 0;
+      let workoutUniDone = 0, workoutUniTot = 0, restUniDone = 0, restUniTot = 0;
+
+      days.forEach(d => {
+        const tasks = getTasksForDay(d);
+        const m = getDayMetrics(d);
+        totalSched += m.total;
+        totalDone += m.done;
+
+        if (!weekStats[d.week]) weekStats[d.week] = { sched: 0, done: 0, partial: 0, skip: 0, pctSum: 0, days: 0 };
+        const ws = weekStats[d.week];
+        ws.sched += m.total; ws.done += m.done; ws.partial += m.partial; ws.skip += m.skip; ws.pctSum += m.pct; ws.days++;
+
+        let dayUniTot = 0, dayUniDone = 0, dayWorkoutDone = false;
+        tasks.forEach(t => {
+          const bucket = t.isExtra ? "Added / Extra" : t.cat;
+          if (!catStats[bucket]) catStats[bucket] = { sched: 0, done: 0, partial: 0, skip: 0 };
+          catStats[bucket].sched++;
+          const st = state.statuses[t.key];
+          if (st === "Done") catStats[bucket].done++;
+          else if (st === "Partial") catStats[bucket].partial++;
+          else if (st === "Skip") {
+            catStats[bucket].skip++;
+            const rsn = state.skipReasons[t.key] || "سایر";
+            skipReasonCounts[rsn] = (skipReasonCounts[rsn] || 0) + 1;
+          }
+          if (t.cat === "UNI Plan") { dayUniTot++; if (st === "Done") dayUniDone++; }
+          if (t.name === "Workout" && st === "Done") dayWorkoutDone = true;
+        });
+
+        const w = state.wellness[d.iso] || {};
+        const slp = parseFloat(w.sleep);
+        const eng = parseFloat(w.energy);
+        if (!isNaN(slp) && slp > 0) {
+          sleepSum += slp; sleepCnt++;
+          if (slp >= 7) { hiSleepUniDone += dayUniDone; hiSleepUniTot += dayUniTot; }
+          else { loSleepUniDone += dayUniDone; loSleepUniTot += dayUniTot; }
+        }
+        if (!isNaN(eng) && eng > 0) { energySum += eng; energyCnt++; }
+
+        if (dayWorkoutDone) { workoutUniDone += dayUniDone; workoutUniTot += dayUniTot; }
+        else { restUniDone += dayUniDone; restUniTot += dayUniTot; }
+
+        dailyLabels.push(`${d.day}`);
+        dailyScores.push(Number(m.pct.toFixed(1)));
+        dailySleeps.push(!isNaN(slp) ? slp : null);
+      });
+
+      const overallPct = totalSched > 0 ? (totalDone / totalSched) * 100 : 0;
+      const avgSleep = sleepCnt > 0 ? sleepSum / sleepCnt : 0;
+      const avgEnergy = energyCnt > 0 ? energySum / energyCnt : 0;
+      const tStats = getTradeStats(state.currentMonth);
+
+      document.getElementById("kpiDone").textContent = totalDone;
+      document.getElementById("kpiSchedSub").textContent = `از ${totalSched} برنامه`;
+      document.getElementById("kpiRate").textContent = `${overallPct.toFixed(1)}%`;
+      document.getElementById("kpiSleep").textContent = `${avgSleep.toFixed(1)}h`;
+      document.getElementById("kpiEnergySub").textContent = `انرژی: ${avgEnergy.toFixed(1)} / 5`;
+      document.getElementById("kpiPnl").textContent = `$${tStats.pnl.toFixed(2)}`;
+      document.getElementById("kpiWinSub").textContent = `Win Rate: ${tStats.winRate.toFixed(1)}%`;
+
+      // Streaks
+      document.getElementById("streaksBox").innerHTML = ["Workout", "Meditation", "10 Min News", "Trade"].map(h => {
+        const s = calcHabitStreak(h);
+        return `<div class="sub-surface bg-[#FAF8F5] p-2.5 rounded-xl border border-gray-200 flex items-center justify-between">
+          <span class="font-bold" dir="ltr">${h}</span>
+          <span class="text-[#3D6B5E] font-bold">🔥 ${s.cur} روز (رکورد: ${s.best})</span>
+        </div>`;
+      }).join("");
+
+      // Deadlines
+      const todayMs = new Date(getTodayIso() + "T00:00:00").getTime();
+      document.getElementById("deadlinesBox").innerHTML = state.deadlines.map((dl, idx) => {
+        const diff = Math.ceil((new Date(dl.date + "T00:00:00").getTime() - todayMs) / 86400000);
+        const badge = diff < 0 ? "گذشته" : diff === 0 ? "امروز!" : `${diff} روز مانده`;
+        return `<div class="flex items-center justify-between gap-2 sub-surface bg-[#FAF8F5] px-2.5 py-1.5 rounded-xl border border-gray-200">
+          <span class="font-bold" dir="ltr">${escapeHtml(dl.name)}</span>
+          <div class="flex items-center gap-2">
+            <input type="date" data-dl-idx="${idx}" value="${dl.date}" class="dl-date-input text-[11px] px-1.5 py-0.5 rounded border" />
+            <span class="font-bold ${diff <= 3 ? 'text-rose-600' : 'text-[#3D6B5E]'}">${badge}</span>
+          </div>
+        </div>`;
+      }).join("");
+
+      // Correlation Card
+      const hiUniPct = hiSleepUniTot ? (hiSleepUniDone / hiSleepUniTot) * 100 : 0;
+      const loUniPct = loSleepUniTot ? (loSleepUniDone / loSleepUniTot) * 100 : 0;
+      const woUniPct = workoutUniTot ? (workoutUniDone / workoutUniTot) * 100 : 0;
+      const rsUniPct = restUniTot ? (restUniDone / restUniTot) * 100 : 0;
+      let hiSlpWin = 0, hiSlpTrades = 0;
+      state.trades.forEach(tr => {
+        const w = state.wellness[tr.date];
+        if (w && parseFloat(w.sleep) >= 7 && (tr.outcome === "Win" || tr.outcome === "Loss")) {
+          hiSlpTrades++;
+          if (tr.outcome === "Win") hiSlpWin++;
+        }
+      });
+      const hiSlpWinRate = hiSlpTrades ? (hiSlpWin / hiSlpTrades) * 100 : 0;
+
+      document.getElementById("correlationBox").innerHTML = `
+        <div class="sub-surface bg-[#FAF8F5] p-3 rounded-xl border border-gray-200">
+          <div class="opacity-70 mb-1">اثر خواب بالای ۷ ساعت بر درس</div>
+          <div class="font-bold text-sm text-[#3D6B5E]">${hiUniPct.toFixed(0)}% <span class="text-xs font-normal opacity-70">در برابر ${loUniPct.toFixed(0)}% (کمتر از ۷س)</span></div>
+        </div>
+        <div class="sub-surface bg-[#FAF8F5] p-3 rounded-xl border border-gray-200">
+          <div class="opacity-70 mb-1">اثر روزهای Workout بر درس</div>
+          <div class="font-bold text-sm text-[#3D6B5E]">${woUniPct.toFixed(0)}% <span class="text-xs font-normal opacity-70">در برابر ${rsUniPct.toFixed(0)}% (بدون ورزش)</span></div>
+        </div>
+        <div class="sub-surface bg-[#FAF8F5] p-3 rounded-xl border border-gray-200">
+          <div class="opacity-70 mb-1">Win Rate ترید با خواب ≥ ۷س</div>
+          <div class="font-bold text-sm text-[#C89B3C]">${hiSlpWinRate.toFixed(1)}% <span class="text-xs font-normal opacity-70">(${hiSlpTrades} ترید)</span></div>
+        </div>
+      `;
+
+      // Weekly Table
+      document.getElementById("dashWeeklyBody").innerHTML = Object.keys(weekStats).map(w => {
+        const s = weekStats[w];
+        const avg = s.days > 0 ? s.pctSum / s.days : 0;
+        return `<tr>
+          <td class="p-2 font-bold">هفته ${w}</td>
+          <td class="p-2">${s.sched}</td>
+          <td class="p-2 text-emerald-600 font-semibold">${s.done}</td>
+          <td class="p-2 text-amber-600">${s.partial}</td>
+          <td class="p-2 text-rose-600">${s.skip}</td>
+          <td class="p-2 font-bold">${avg.toFixed(1)}%</td>
+        </tr>`;
+      }).join("");
+
+      const catKeys = ["UNI Plan", "Exercise", "Work", "God", "Nutrition", "Language", "Free time", "Studying", "Added / Extra"];
+      document.getElementById("dashCatBody").innerHTML = catKeys.map(c => {
+        const s = catStats[c] || { sched: 0, done: 0, skip: 0 };
+        const rate = s.sched > 0 ? (s.done / s.sched) * 100 : 0;
+        return `<tr>
+          <td class="p-2 font-bold" dir="ltr">${c}</td>
+          <td class="p-2">${s.sched}</td>
+          <td class="p-2 text-emerald-600 font-semibold">${s.done}</td>
+          <td class="p-2 text-rose-600">${s.skip}</td>
+          <td class="p-2 font-bold">${rate.toFixed(1)}%</td>
+        </tr>`;
+      }).join("");
+
+      // Charts
+      const catRates = catKeys.map(c => (catStats[c] && catStats[c].sched > 0) ? Number(((catStats[c].done / catStats[c].sched) * 100).toFixed(1)) : 0);
+      drawChart("chartCategory", "bar", catKeys, [{ label: "%", data: catRates, backgroundColor: "#3D6B5E", borderRadius: 6 }], { scales: { y: { min: 0, max: 100 } }, plugins: { legend: { display: false } } });
+
+      const radarCats = ["UNI Plan", "Exercise", "Work", "God", "Nutrition", "Language", "Free time", "Studying"];
+      const radarVals = radarCats.map(c => (catStats[c] && catStats[c].sched > 0) ? Number(((catStats[c].done / catStats[c].sched) * 100).toFixed(1)) : 0);
+      drawChart("chartRadar", "radar", radarCats, [{ label: "Life Balance %", data: radarVals, borderColor: "#3D6B5E", backgroundColor: "rgba(61,107,94,0.25)" }], { scales: { r: { min: 0, max: 100 } }, plugins: { legend: { display: false } } });
+
+      drawChart("chartDailyTrend", "line", dailyLabels, [{ label: "Score %", data: dailyScores, borderColor: "#3D6B5E", backgroundColor: "rgba(61,107,94,0.15)", fill: true, tension: 0.3 }], { scales: { y: { min: 0, max: 100 } }, plugins: { legend: { display: false } } });
+      drawChart("chartSleep", "line", dailyLabels, [{ label: "Sleep (hrs)", data: dailySleeps, borderColor: "#C89B3C", backgroundColor: "rgba(200,155,60,0.15)", fill: true, spanGaps: true, tension: 0.3 }], { scales: { y: { min: 0, max: 12 } }, plugins: { legend: { display: false } } });
+
+      const skLabels = Object.keys(skipReasonCounts);
+      const skVals = skLabels.map(k => skipReasonCounts[k]);
+      drawChart("chartSkips", "bar", skLabels, [{ label: "Skip Count", data: skVals, backgroundColor: "#E11D48", borderRadius: 6 }], { plugins: { legend: { display: false } } });
+    }
+
+    function drawChart(id, type, labels, datasets, extraOpts) {
+      if (charts[id]) charts[id].destroy();
+      charts[id] = new Chart(document.getElementById(id), {
+        type,
+        data: { labels, datasets },
+        options: { responsive: true, maintainAspectRatio: false, ...extraOpts }
+      });
+    }
+
+    function renderWeekly() {
+      // Custom Recurring Rules list
+      const rulesEl = document.getElementById("customRulesList");
+      if (!state.recurringRules.length) {
+        rulesEl.innerHTML = `<div class="opacity-60">هنوز فعالیت تکرارشونده‌ای اضافه نکرده‌اید. روی «+ افزودن فعالیت برنامه‌ریزی‌شده» بزنید.</div>`;
+      } else {
+        rulesEl.innerHTML = state.recurringRules.map(r => {
+          const dStr = r.days.map(x => DAY_NAMES[x]).join(", ");
+          const repStr = (!r.repeatWeeks || Number(r.repeatWeeks) === 0) ? "همیشگی" : `${r.repeatWeeks} هفته`;
+          return `<div class="sub-surface bg-[#FAF8F5] px-3 py-2 rounded-xl border border-gray-200 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-bold">${escapeHtml(r.name)}</span>
+              <span class="opacity-70 mx-1">• ${escapeHtml(r.cat)}</span>
+              <span class="opacity-70">(${dStr} | ${repStr} از ${r.startDate})</span>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" data-edit-rule="${r.id}" class="text-[#3D6B5E] font-bold">ویرایش</button>
+              <button type="button" data-del-rule="${r.id}" class="text-rose-500 font-bold">حذف</button>
+            </div>
+          </div>`;
+        }).join("");
+      }
+
+      const days = getMonthDays(state.currentMonth);
+      const maxWk = Math.max(...days.map(d => d.week));
+      document.getElementById("weekSelector").innerHTML = Array.from({ length: maxWk }, (_, i) => i + 1).map(w => `
+        <button type="button" data-week="${w}" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold border transition ${state.selectedWeek === w ? 'bg-[#1E3A34] text-white border-[#1E3A34]' : 'card-surface bg-white border-gray-200'}">
+          هفته ${w}
+        </button>
+      `).join("");
+
+      const wkDays = days.filter(d => d.week === state.selectedWeek);
+      document.getElementById("weeklyCardsContainer").innerHTML = wkDays.map(d => {
+        const tasks = getTasksForDay(d);
+        const m = getDayMetrics(d);
+        const grouped = {};
+        tasks.forEach(t => { if (!grouped[t.cat]) grouped[t.cat] = []; grouped[t.cat].push(t); });
+
+        const lines = Object.keys(grouped).map(c => {
+          const st = CAT_COLORS[c] || CAT_COLORS["Added / Extra"];
+          const chips = grouped[c].map(t => {
+            if (t.source === "base") {
+              return `<button type="button" data-edit-tpl-wd="${d.weekday}" data-edit-tpl-cat="${c}" data-edit-tpl-name="${escapeHtml(t.name)}" class="px-2 py-0.5 rounded bg-gray-100 text-gray-800 hover:bg-[#EAF2EF] text-[11px]">${escapeHtml(t.name)} ✎</button>`;
+            }
+            return `<span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 text-[11px]">${escapeHtml(t.name)}</span>`;
+          }).join(" ");
+          return `<div class="flex items-start gap-2 text-xs py-1.5 border-b border-gray-200/40 last:border-0" dir="ltr">
+            <span class="px-2 py-0.5 rounded font-bold shrink-0 ${st.bg} ${st.text}">${c}</span>
+            <div class="flex flex-wrap gap-1">${chips}</div>
+          </div>`;
+        }).join("");
+
+        return `<div class="card-surface bg-white rounded-2xl p-3.5 shadow-sm border border-gray-200">
+          <div class="flex items-center justify-between mb-2 pb-2 border-b border-gray-200/50">
+            <span class="font-bold text-sm" dir="ltr">${d.dayName} • ${d.iso}</span>
+            <button type="button" data-jump-date="${d.iso}" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-[#EAF2EF] text-[#1E3A34]">ثبت تیک (${Math.round(m.pct)}%)</button>
+          </div>
+          <div class="space-y-0.5">${lines}</div>
+        </div>`;
+      }).join("");
+    }
+
+    function getTradeStats(monthFilter) {
+      let hours = 0, wins = 0, losses = 0, trades = 0, pnl = 0;
+      state.trades.filter(t => !monthFilter || (t.date && t.date.startsWith(monthFilter))).forEach(t => {
+        hours += parseFloat(t.hours) || 0;
+        pnl += parseFloat(t.pnl) || 0;
+        if (["Win", "Loss", "Breakeven"].includes(t.outcome)) trades++;
+        if (t.outcome === "Win") wins++;
+        if (t.outcome === "Loss") losses++;
+      });
+      return { hours, trades, winRate: (wins + losses) > 0 ? (wins / (wins + losses)) * 100 : 0, pnl };
+    }
+
+    function renderJournal() {
+      const mTrades = state.trades.filter(t => t.date && t.date.startsWith(state.currentMonth));
+      const s = getTradeStats(state.currentMonth);
+      document.getElementById("jKpiHours").textContent = s.hours.toFixed(1);
+      document.getElementById("jKpiTrades").textContent = s.trades;
+      document.getElementById("jKpiWin").textContent = `${s.winRate.toFixed(1)}%`;
+      document.getElementById("jKpiPnl").textContent = `$${s.pnl.toFixed(2)}`;
+
+      // Breakdown by Pair & Weekday
+      const byPair = {}, byDay = {};
+      mTrades.forEach(t => {
+        const pr = t.pair || "Other";
+        if (!byPair[pr]) byPair[pr] = { cnt: 0, win: 0, wl: 0, pnl: 0 };
+        byPair[pr].cnt++; byPair[pr].pnl += parseFloat(t.pnl) || 0;
+        if (t.outcome === "Win") { byPair[pr].win++; byPair[pr].wl++; }
+        if (t.outcome === "Loss") { byPair[pr].wl++; }
+
+        const wd = DAY_NAMES[new Date(t.date + "T00:00:00").getDay()];
+        if (!byDay[wd]) byDay[wd] = { cnt: 0, win: 0, wl: 0, pnl: 0 };
+        byDay[wd].cnt++; byDay[wd].pnl += parseFloat(t.pnl) || 0;
+        if (t.outcome === "Win") { byDay[wd].win++; byDay[wd].wl++; }
+        if (t.outcome === "Loss") { byDay[wd].wl++; }
+      });
+
+      document.getElementById("tradeByPairBody").innerHTML = Object.keys(byPair).map(k => {
+        const b = byPair[k];
+        const wr = b.wl ? (b.win / b.wl) * 100 : 0;
+        return `<tr><td class="p-2 font-bold" dir="ltr">${escapeHtml(k)}</td><td class="p-2">${b.cnt}</td><td class="p-2">${wr.toFixed(0)}%</td><td class="p-2 font-bold" dir="ltr">$${b.pnl.toFixed(2)}</td></tr>`;
+      }).join("") || `<tr><td colspan="4" class="p-3 text-center opacity-50">داده‌ای نیست</td></tr>`;
+
+      document.getElementById("tradeByDayBody").innerHTML = Object.keys(byDay).map(k => {
+        const b = byDay[k];
+        const wr = b.wl ? (b.win / b.wl) * 100 : 0;
+        return `<tr><td class="p-2 font-bold" dir="ltr">${k}</td><td class="p-2">${b.cnt}</td><td class="p-2">${wr.toFixed(0)}%</td><td class="p-2 font-bold" dir="ltr">$${b.pnl.toFixed(2)}</td></tr>`;
+      }).join("") || `<tr><td colspan="4" class="p-3 text-center opacity-50">داده‌ای نیست</td></tr>`;
+
+      const listEl = document.getElementById("tradeList");
+      if (!mTrades.length) {
+        listEl.innerHTML = `<div class="card-surface bg-white rounded-2xl p-6 text-center text-xs opacity-60 border border-gray-200">هنوز گزارشی در این ماه ثبت نشده است.</div>`;
+        return;
+      }
+      listEl.innerHTML = mTrades.slice().reverse().map(t => {
+        const badgeCls = t.outcome === "Win" ? "bg-[#D1E7DD] text-[#0F5132]" : t.outcome === "Loss" ? "bg-[#F8D7DA] text-[#842029]" : "bg-[#FFF3CD] text-[#664D03]";
+        return `<div class="card-surface bg-white rounded-2xl p-3.5 shadow-sm border border-gray-200 flex items-start justify-between gap-3">
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2 text-xs" dir="ltr">
+              <span class="font-bold">${escapeHtml(t.date)}</span>
+              <span class="px-2 py-0.5 rounded bg-[#EAF2EF] text-[#1E3A34] font-semibold">${escapeHtml(t.focus)}</span>
+              ${t.pair ? `<span class="font-bold">${escapeHtml(t.pair)} (${escapeHtml(t.dir)})</span>` : ""}
+              <span class="px-2 py-0.5 rounded font-bold ${badgeCls}">${escapeHtml(t.outcome)}</span>
+              ${t.pnl !== "" ? `<span class="font-bold">$${Number(t.pnl).toFixed(2)}</span>` : ""}
+            </div>
+            ${t.note ? `<p class="text-xs opacity-80">${escapeHtml(t.note)}</p>` : ""}
+          </div>
+          <button type="button" data-del-trade="${t.id}" class="text-xs text-rose-500 shrink-0">حذف</button>
+        </div>`;
+      }).join("");
+    }
+
+    function renderReviews() {
+      const days = getMonthDays(state.currentMonth);
+      const maxWk = Math.max(...days.map(d => d.week));
+      document.getElementById("reviewContainer").innerHTML = Array.from({ length: maxWk }, (_, i) => i + 1).map(w => {
+        const wkDays = days.filter(d => d.week === w);
+        let sched = 0, done = 0, skip = 0, pctSum = 0, slpSum = 0, slpCnt = 0;
+        wkDays.forEach(d => {
+          const m = getDayMetrics(d);
+          sched += m.total; done += m.done; skip += m.skip; pctSum += m.pct;
+          const s = parseFloat((state.wellness[d.iso] || {}).sleep);
+          if (!isNaN(s) && s > 0) { slpSum += s; slpCnt++; }
+        });
+        const avgPct = wkDays.length ? pctSum / wkDays.length : 0;
+        const avgSlp = slpCnt ? slpSum / slpCnt : 0;
+        const rKey = `${state.currentMonth}::${w}`;
+        const rv = state.reviews[rKey] || state.reviews[w] || {};
+        return `<div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-gray-200/50">
+            <h3 class="text-sm font-bold">بازبینی هفته ${w} (${state.currentMonth})</h3>
+            <div class="flex gap-2 text-[11px] font-semibold">
+              <span class="px-2 py-0.5 rounded bg-[#EAF2EF] text-[#1E3A34]">انجام: ${done}/${sched} (${avgPct.toFixed(0)}%)</span>
+              <span class="px-2 py-0.5 rounded bg-[#F8D7DA] text-[#842029]">اسکیپ: ${skip}</span>
+              <span class="px-2 py-0.5 rounded bg-[#D9EEF3] text-[#164E63]">خواب: ${avgSlp.toFixed(1)}h</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div><label class="block font-semibold mb-1">بزرگ‌ترین دستاوردهای هفته</label><textarea data-rev-key="${rKey}" data-rev-field="wins" rows="2" class="rev-input w-full px-3 py-2 rounded-xl border border-gray-300 bg-[#FAF8F5]">${escapeHtml(rv.wins || "")}</textarea></div>
+            <div><label class="block font-semibold mb-1">علت کارهای اسکیپ‌شده / موانع</label><textarea data-rev-key="${rKey}" data-rev-field="obstacles" rows="2" class="rev-input w-full px-3 py-2 rounded-xl border border-gray-300 bg-[#FAF8F5]">${escapeHtml(rv.obstacles || "")}</textarea></div>
+            <div><label class="block font-semibold mb-1">درس‌های کلیدی</label><textarea data-rev-key="${rKey}" data-rev-field="lessons" rows="2" class="rev-input w-full px-3 py-2 rounded-xl border border-gray-300 bg-[#FAF8F5]">${escapeHtml(rv.lessons || "")}</textarea></div>
+            <div><label class="block font-semibold mb-1">۳ اولویت اصلی هفته بعد</label><textarea data-rev-key="${rKey}" data-rev-field="priorities" rows="2" class="rev-input w-full px-3 py-2 rounded-xl border border-gray-300 bg-[#FAF8F5]">${escapeHtml(rv.priorities || "")}</textarea></div>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    // End-of-Month Excel Report Generator (SheetJS)
+    function exportMonthlyExcelReport() {
+      if (typeof XLSX === "undefined") { showToast("کتابخانه اکسل در حال بارگذاری است"); return; }
+      const wb = XLSX.utils.book_new();
+      const days = getMonthDays(state.currentMonth);
+
+      // 1. Dashboard Summary Sheet
+      const dashRows = [["Monthly Report", state.currentMonth], [], ["Week", "Scheduled", "Done", "Partial", "Skip", "Avg Score %"]];
+      const wkMap = {};
+      days.forEach(d => {
+        const m = getDayMetrics(d);
+        if (!wkMap[d.week]) wkMap[d.week] = { s: 0, d: 0, p: 0, sk: 0, pct: 0, n: 0 };
+        wkMap[d.week].s += m.total; wkMap[d.week].d += m.done; wkMap[d.week].p += m.partial; wkMap[d.week].sk += m.skip;
+        wkMap[d.week].pct += m.pct; wkMap[d.week].n++;
+      });
+      Object.keys(wkMap).forEach(w => {
+        const x = wkMap[w];
+        dashRows.push([`Week ${w}`, x.s, x.d, x.p, x.sk, `${(x.pct / x.n).toFixed(1)}%`]);
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(dashRows), "Dashboard");
+
+      // 2. Weekly Schedule Sheet
+      const schedRows = [["Date", "Day", "Category", "Tasks"]];
+      days.forEach(d => {
+        const tasks = getTasksForDay(d);
+        const grp = {};
+        tasks.forEach(t => { if (!grp[t.cat]) grp[t.cat] = []; grp[t.cat].push(t.name); });
+        Object.keys(grp).forEach(c => schedRows.push([d.iso, d.dayName, c, grp[c].join(", ")]));
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(schedRows), "Weekly Schedule");
+
+      // 3. Habit Tracker Sheet (Granular)
+      const allNames = Array.from(new Set(days.flatMap(d => getTasksForDay(d).map(t => t.name))));
+      const htHeader = ["Date", "Week", ...allNames, "Done", "Partial", "Skip", "Scheduled", "Score %", "Sleep", "Energy", "Mood", "Notes"];
+      const htRows = [htHeader];
+      days.forEach(d => {
+        const tasks = getTasksForDay(d);
+        const m = getDayMetrics(d);
+        const w = state.wellness[d.iso] || {};
+        const cols = allNames.map(nm => {
+          const found = tasks.find(t => t.name === nm);
+          if (!found) return "—";
+          return state.statuses[found.key] || "";
+        });
+        htRows.push([d.iso, `Week ${d.week}`, ...cols, m.done, m.partial, m.skip, m.total, `${m.pct.toFixed(1)}%`, w.sleep || "", w.energy || "", w.mood || "", w.notes || ""]);
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(htRows), "Habit Tracker");
+
+      // 4. Work & Trade Journal Sheet
+      const jRows = [["Date", "Focus", "Hours", "Pair", "Direction", "Net P&L ($)", "Outcome", "Rule Followed", "Notes"]];
+      state.trades.filter(t => t.date && t.date.startsWith(state.currentMonth)).forEach(t => {
+        jRows.push([t.date, t.focus, t.hours, t.pair, t.dir, t.pnl, t.outcome, t.rule, t.note]);
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(jRows), "Work & Trade Journal");
+
+      // 5. Weekly Review Sheet
+      const revRows = [["Week", "Biggest Wins", "Obstacles", "Key Lessons", "Top 3 Priorities"]];
+      Object.keys(wkMap).forEach(w => {
+        const rv = state.reviews[`${state.currentMonth}::${w}`] || state.reviews[w] || {};
+        revRows.push([`Week ${w}`, rv.wins || "", rv.obstacles || "", rv.lessons || "", rv.priorities || ""]);
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(revRows), "Weekly Review");
+
+      XLSX.writeFile(wb, `Planner_Report_${state.currentMonth}.xlsx`);
+      showToast(`کارنامه اکسل ${state.currentMonth} دانلود شد`);
+    }
+
+    // Two-Way JSONP Sync with Google Sheets
+    function callJsonp(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = "__gsCb_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+        const script = document.createElement("script");
+        const timer = setTimeout(() => { cleanup(); reject(new Error("Timeout")); }, 12000);
+        function cleanup() { clearTimeout(timer); delete window[cbName]; if (script.parentNode) script.parentNode.removeChild(script); }
+        window[cbName] = (data) => { cleanup(); resolve(data); };
+        script.onerror = () => { cleanup(); reject(new Error("LoadError")); };
+        script.src = url + (url.includes("?") ? "&" : "?") + "callback=" + cbName;
+        document.body.appendChild(script);
+      });
+    }
+
+    let _syncTimer = null;
+    function scheduleAutoSync() {
+      if (!state.syncUrl) return;
+      clearTimeout(_syncTimer);
+      _syncTimer = setTimeout(() => syncToGoogleSheet(true), 1500);
+    }
+
+    async function syncToGoogleSheet(silent) {
+      if (!state.syncUrl) { if (!silent) showToast("ابتدا لینک Apps Script را وارد کنید"); return; }
+      const decDays = getMonthDays("2026-12").filter(d => d.day >= 5);
+      const habitGrid = decDays.map(d => {
+        const tasks = getTasksForDay(d);
+        const fixedCols = FIXED_40_TASKS.map(([cat, nm]) => {
+          const found = tasks.find(t => t.cat === cat && t.name === nm);
+          if (!found) return "—";
+          return state.statuses[found.key] || "";
+        });
+        const extras = tasks.filter(t => t.isExtra);
+        const extraCols = Array.from({ length: 7 }, (_, i) => {
+          if (i >= extras.length) return "—";
+          return state.statuses[extras[i].key] || "";
+        });
+        return [...fixedCols, ...extraCols];
+      });
+      const addedMeta = decDays.map(d => {
+        const extras = getTasksForDay(d).filter(t => t.isExtra);
+        return [extras.length, extras.map(x => x.name).join(", ")];
+      });
+      const wellnessRows = decDays.map(d => {
+        const w = state.wellness[d.iso] || {};
+        return [w.sleep || "", w.energy || "", w.mood || "", w.notes || ""];
+      });
+      const trades = state.trades.map(t => [t.date, t.focus, t.hours || "", t.pair || "", t.dir || "", t.pnl || 0, t.outcome || "", t.rule || "", t.note || ""]);
+      const reviews = [1, 2, 3, 4].map(w => {
+        const rv = state.reviews[`2026-12::${w}`] || state.reviews[w] || {};
+        return [rv.wins || "", rv.obstacles || "", rv.lessons || "", rv.priorities || "", rv.rating || ""];
+      });
+
+      const payloadStr = JSON.stringify({ habitGrid, addedMeta, wellnessRows, trades, reviews });
+      const stEl = document.getElementById("syncStatusText");
+      try {
+        await fetch(state.syncUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: payloadStr });
+        if (stEl) stEl.textContent = "ارسال به Google Sheets انجام شد • " + new Date().toLocaleTimeString();
+        if (!silent) showToast("اطلاعات به Google Sheets ارسال شد");
+      } catch (err) {
+        if (!silent) showToast("خطا در ارسال به Google Sheets");
+      }
+    }
+
+    async function pullFromGoogleSheet() {
+      if (!state.syncUrl) { showToast("ابتدا لینک Apps Script را وارد کنید"); return; }
+      const stEl = document.getElementById("syncStatusText");
+      try {
+        const json = await callJsonp(state.syncUrl + (state.syncUrl.includes("?") ? "&" : "?") + "action=pull");
+        if (json && json.status === "ok") {
+          (json.habitData || []).forEach(row => {
+            if (!row.iso) return;
+            FIXED_40_TASKS.forEach(([cat, nm], idx) => {
+              const v = row.tasks[idx];
+              if (v === "Done" || v === "Partial" || v === "Skip") {
+                state.statuses[`${row.iso}::${cat}::${nm}`] = v;
+              }
+            });
+            state.wellness[row.iso] = { sleep: row.sleep, energy: row.energy, mood: row.mood, notes: row.notes };
+          });
+          if (Array.isArray(json.trades) && json.trades.length) state.trades = json.trades;
+          if (json.reviews) {
+            Object.keys(json.reviews).forEach(w => { state.reviews[`2026-12::${w}`] = json.reviews[w]; });
+          }
+          saveState();
+          renderToday();
+          if (stEl) stEl.textContent = "دریافت از Google Sheets انجام شد • " + new Date().toLocaleTimeString();
+          showToast("اطلاعات از Google Sheets دریافت شد");
+        } else {
+          showToast("خطا در دریافت از Google Sheets");
+        }
+      } catch (err) {
+        if (stEl) stEl.textContent = "خطا در ارتباط — لینک /exec و دسترسی Anyone را بررسی کنید";
+        showToast("خطا در اتصال به Google Sheets");
+      }
+    }
+
+    // Event Delegation & Touch Swipe
+    let touchStartX = 0;
+    document.getElementById("tab-today").addEventListener("touchstart", e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    document.getElementById("tab-today").addEventListener("touchend", e => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(dx) < 60) return;
+      const days = getMonthDays(state.currentMonth);
+      const idx = days.findIndex(d => d.iso === state.selectedDate);
+      if (idx === -1) return;
+      const nextIdx = dx > 0 ? Math.max(0, idx - 1) : Math.min(days.length - 1, idx + 1);
+      if (nextIdx !== idx) { state.selectedDate = days[nextIdx].iso; saveState(); renderToday(); }
+    }, { passive: true });
+
+    document.addEventListener("click", (e) => {
+      const tabBtn = e.target.closest("[data-tab]");
+      if (tabBtn) { switchTab(tabBtn.dataset.tab); return; }
+
+      const dayPill = e.target.closest("[data-date]");
+      if (dayPill) { state.selectedDate = dayPill.dataset.date; saveState(); renderToday(); return; }
+
+      const stBtn = e.target.closest("[data-status-key]");
+      if (stBtn) {
+        const k = stBtn.dataset.statusKey;
+        const v = stBtn.dataset.statusVal;
+        if (state.statuses[k] === v) {
+          delete state.statuses[k];
+          delete state.skipReasons[k];
+        } else {
+          state.statuses[k] = v;
+          if (v === "Skip") {
+            document.getElementById("skipTargetKey").value = k;
+            document.getElementById("skipModal").classList.remove("hidden");
+          } else {
+            delete state.skipReasons[k];
+          }
+        }
+        saveState(); renderToday(); return;
+      }
+
+      const skBtn = e.target.closest("[data-skip-reason]");
+      if (skBtn) {
+        const k = document.getElementById("skipTargetKey").value;
+        state.skipReasons[k] = skBtn.dataset.skipReason;
+        document.getElementById("skipModal").classList.add("hidden");
+        saveState(); renderToday(); return;
+      }
+
+      const batchBtn = e.target.closest("[data-batch-cat]");
+      if (batchBtn) {
+        const cat = batchBtn.dataset.batchCat;
+        const days = getMonthDays(state.currentMonth);
+        const dayObj = days.find(d => d.iso === state.selectedDate) || days[0];
+        getTasksForDay(dayObj).filter(t => t.cat === cat).forEach(t => { state.statuses[t.key] = "Done"; });
+        saveState(); renderToday(); showToast(`کل بخش ${cat} تیک خورد`); return;
+      }
+
+      const delEx = e.target.closest("[data-del-extra]");
+      if (delEx) {
+        const id = delEx.dataset.delExtra;
+        state.extraTasks[state.selectedDate] = (state.extraTasks[state.selectedDate] || []).filter(x => x.id !== id);
+        delete state.statuses[`${state.selectedDate}::extra::${id}`];
+        saveState(); renderToday(); return;
+      }
+
+      const wkBtn = e.target.closest("[data-week]");
+      if (wkBtn) { state.selectedWeek = Number(wkBtn.dataset.week); saveState(); renderWeekly(); return; }
+
+      const jmp = e.target.closest("[data-jump-date]");
+      if (jmp) { state.selectedDate = jmp.dataset.jumpDate; switchTab("today"); return; }
+
+      const editRuleBtn = e.target.closest("[data-edit-rule]");
+      if (editRuleBtn) {
+        const rule = state.recurringRules.find(r => r.id === editRuleBtn.dataset.editRule);
+        if (!rule) return;
+        document.getElementById("ruleModalTitle").textContent = "ویرایش فعالیت تکرارشونده";
+        document.getElementById("ruleEditId").value = rule.id;
+        document.getElementById("ruleName").value = rule.name;
+        document.getElementById("ruleCat").value = rule.cat;
+        document.getElementById("ruleRepeat").value = rule.repeatWeeks;
+        document.getElementById("ruleStartDate").value = rule.startDate;
+        document.querySelectorAll(".rule-day-cb").forEach(cb => { cb.checked = rule.days.includes(Number(cb.value)); });
+        document.getElementById("ruleModal").classList.remove("hidden");
+        return;
+      }
+
+      const delRuleBtn = e.target.closest("[data-del-rule]");
+      if (delRuleBtn) {
+        state.recurringRules = state.recurringRules.filter(r => r.id !== delRuleBtn.dataset.delRule);
+        saveState(); renderWeekly(); showToast("برنامه حذف شد"); return;
+      }
+
+      const editTplBtn = e.target.closest("[data-edit-tpl-name]");
+      if (editTplBtn) {
+        document.getElementById("editTplWeekday").value = editTplBtn.dataset.editTplWd;
+        document.getElementById("editTplCat").value = editTplBtn.dataset.editTplCat;
+        document.getElementById("editTplOldName").value = editTplBtn.dataset.editTplName;
+        document.getElementById("editTplNewName").value = editTplBtn.dataset.editTplName;
+        document.getElementById("editTplModal").classList.remove("hidden");
+        return;
+      }
+
+      const delTr = e.target.closest("[data-del-trade]");
+      if (delTr) {
+        state.trades = state.trades.filter(x => x.id !== delTr.dataset.delTrade);
+        saveState(); renderJournal();
+      }
+    });
+
+    document.getElementById("monthPicker").addEventListener("change", (e) => {
+      if (!e.target.value) return;
+      state.currentMonth = e.target.value;
+      updateMonthHeader();
+      saveState();
+      switchTab(state.activeTab);
+    });
+    document.getElementById("btnPrevMonth").addEventListener("click", () => shiftMonth(-1));
+    document.getElementById("btnNextMonth").addEventListener("click", () => shiftMonth(1));
+    function shiftMonth(delta) {
+      const [y, m] = state.currentMonth.split("-").map(Number);
+      const dt = new Date(y, m - 1 + delta, 1);
+      state.currentMonth = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
+      updateMonthHeader(); saveState(); switchTab(state.activeTab);
+    }
+    document.getElementById("btnGoToday").addEventListener("click", () => {
+      const t = getTodayIso();
+      state.currentMonth = t.slice(0, 7);
+      state.selectedDate = t;
+      updateMonthHeader(); saveState(); switchTab("today");
+    });
+
+    document.getElementById("btnDarkToggle").addEventListener("click", () => {
+      state.darkMode = !state.darkMode;
+      applyTheme(); saveState();
+    });
+
+    document.getElementById("btnExportMonthExcel").addEventListener("click", exportMonthlyExcelReport);
+
+    document.getElementById("btnOpenAddRule").addEventListener("click", () => {
+      document.getElementById("ruleModalTitle").textContent = "افزودن فعالیت برنامه‌ریزی‌شده";
+      document.getElementById("ruleEditId").value = "";
+      document.getElementById("ruleName").value = "";
+      document.getElementById("ruleRepeat").value = "2";
+      document.getElementById("ruleStartDate").value = state.selectedDate;
+      document.querySelectorAll(".rule-day-cb").forEach(cb => { cb.checked = false; });
+      document.getElementById("ruleModal").classList.remove("hidden");
+    });
+    document.getElementById("btnCancelRule").addEventListener("click", () => document.getElementById("ruleModal").classList.add("hidden"));
+    document.getElementById("ruleForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const days = Array.from(document.querySelectorAll(".rule-day-cb:checked")).map(cb => Number(cb.value));
+      if (!days.length) { showToast("حداقل یک روز هفته را انتخاب کنید"); return; }
+      const editId = document.getElementById("ruleEditId").value;
+      const obj = {
+        id: editId || String(Date.now()),
+        name: document.getElementById("ruleName").value.trim(),
+        cat: document.getElementById("ruleCat").value,
+        repeatWeeks: Number(document.getElementById("ruleRepeat").value) || 0,
+        startDate: document.getElementById("ruleStartDate").value,
+        days
+      };
+      if (editId) {
+        state.recurringRules = state.recurringRules.map(r => r.id === editId ? obj : r);
+      } else {
+        state.recurringRules.push(obj);
+      }
+      document.getElementById("ruleModal").classList.add("hidden");
+      saveState(); renderWeekly(); showToast("برنامه هفتگی ذخیره شد");
+    });
+
+    document.getElementById("btnCancelTpl").addEventListener("click", () => document.getElementById("editTplModal").classList.add("hidden"));
+    document.getElementById("btnSaveTpl").addEventListener("click", () => {
+      const wd = Number(document.getElementById("editTplWeekday").value);
+      const cat = document.getElementById("editTplCat").value;
+      const oldN = document.getElementById("editTplOldName").value;
+      const newN = document.getElementById("editTplNewName").value.trim();
+      if (!newN) return;
+      state.baseTemplate[wd][cat] = (state.baseTemplate[wd][cat] || []).map(x => x === oldN ? newN : x);
+      document.getElementById("editTplModal").classList.add("hidden");
+      saveState(); renderWeekly(); showToast("فعالیت ویرایش شد");
+    });
+    document.getElementById("btnDeleteTplItem").addEventListener("click", () => {
+      const wd = Number(document.getElementById("editTplWeekday").value);
+      const cat = document.getElementById("editTplCat").value;
+      const oldN = document.getElementById("editTplOldName").value;
+      state.baseTemplate[wd][cat] = (state.baseTemplate[wd][cat] || []).filter(x => x !== oldN);
+      document.getElementById("editTplModal").classList.add("hidden");
+      saveState(); renderWeekly(); showToast("فعالیت از این روز حذف شد");
+    });
+
+    document.getElementById("btnCancelSkip").addEventListener("click", () => document.getElementById("skipModal").classList.add("hidden"));
+
+    document.getElementById("addTaskForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("newTaskInput");
+      const name = inp.value.trim();
+      if (!name) return;
+      const cat = document.getElementById("newTaskCat").value;
+      if (!state.extraTasks[state.selectedDate]) state.extraTasks[state.selectedDate] = [];
+      state.extraTasks[state.selectedDate].push({ id: String(Date.now()), cat, name });
+      inp.value = "";
+      saveState(); renderToday(); showToast("کار اضافه شد");
+    });
+
+    function saveWellness() {
+      state.wellness[state.selectedDate] = {
+        sleep: document.getElementById("sleepInput").value,
+        energy: document.getElementById("energyInput").value,
+        mood: document.getElementById("moodInput").value,
+        notes: document.getElementById("dailyNotesInput").value
+      };
+      saveState();
+    }
+    ["sleepInput", "energyInput", "moodInput", "dailyNotesInput"].forEach(id => {
+      document.getElementById(id).addEventListener("input", saveWellness);
+      document.getElementById(id).addEventListener("change", saveWellness);
+    });
+
+    document.getElementById("tradeForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      state.trades.push({
+        id: String(Date.now()),
+        date: document.getElementById("tDate").value,
+        focus: document.getElementById("tFocus").value,
+        hours: document.getElementById("tHours").value,
+        pair: document.getElementById("tPair").value.trim(),
+        dir: document.getElementById("tDir").value,
+        pnl: document.getElementById("tPnl").value,
+        outcome: document.getElementById("tOutcome").value,
+        rule: document.getElementById("tRule").value,
+        note: document.getElementById("tNote").value.trim()
+      });
+      document.getElementById("tHours").value = "";
+      document.getElementById("tPair").value = "";
+      document.getElementById("tPnl").value = "";
+      document.getElementById("tNote").value = "";
+      saveState(); renderJournal(); showToast("گزارش ثبت شد");
+    });
+
+    document.addEventListener("input", (e) => {
+      if (e.target.classList.contains("rev-input")) {
+        const k = e.target.dataset.revKey;
+        const f = e.target.dataset.revField;
+        if (!state.reviews[k]) state.reviews[k] = {};
+        state.reviews[k][f] = e.target.value;
+        saveState();
+      }
+      if (e.target.classList.contains("dl-date-input")) {
+        const idx = Number(e.target.dataset.dlIdx);
+        state.deadlines[idx].date = e.target.value;
+        saveState(); renderDashboard();
+      }
+    });
+
+    document.getElementById("btnOpenSync").addEventListener("click", () => {
+      document.getElementById("syncUrlInput").value = state.syncUrl || "";
+      document.getElementById("syncModal").classList.remove("hidden");
+    });
+    document.getElementById("btnCloseSync").addEventListener("click", () => document.getElementById("syncModal").classList.add("hidden"));
+    document.getElementById("btnSaveSync").addEventListener("click", () => {
+      state.syncUrl = document.getElementById("syncUrlInput").value.trim();
+      saveState(); document.getElementById("syncModal").classList.add("hidden");
+      if (state.syncUrl) syncToGoogleSheet(false);
+    });
+    document.getElementById("btnSyncNow").addEventListener("click", () => {
+      state.syncUrl = document.getElementById("syncUrlInput").value.trim();
+      saveState(); syncToGoogleSheet(false);
+    });
+    document.getElementById("btnPullNow").addEventListener("click", () => {
+      state.syncUrl = document.getElementById("syncUrlInput").value.trim();
+      saveState(); pullFromGoogleSheet();
+    });
+
+    document.getElementById("btnOpenReset").addEventListener("click", () => document.getElementById("resetModal").classList.remove("hidden"));
+    document.getElementById("btnCancelReset").addEventListener("click", () => document.getElementById("resetModal").classList.add("hidden"));
+    document.getElementById("btnConfirmReset").addEventListener("click", () => {
+      state = createInitialState();
+      saveState(); applyTheme(); updateMonthHeader();
+      document.getElementById("resetModal").classList.add("hidden");
+      switchTab("today"); showToast("اطلاعات بازنشانی شد");
+    });
+
+    applyTheme();
+    updateMonthHeader();
+    switchTab(state.activeTab || "today");
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
+  </script>
+</body>
+</html>
