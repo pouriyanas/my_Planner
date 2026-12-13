@@ -1354,7 +1354,18 @@
         return [rv.wins || "", rv.obstacles || "", rv.lessons || "", rv.priorities || "", rv.rating || ""];
       });
 
-      const payloadStr = JSON.stringify({ habitGrid, addedMeta, wellnessRows, trades, reviews });
+      const appState = {
+        templateVersion: state.templateVersion || TEMPLATE_VERSION,
+        baseTemplate: state.baseTemplate,
+        recurringRules: state.recurringRules || [],
+        extraTasks: state.extraTasks || {},
+        statuses: state.statuses || {},
+        skipReasons: state.skipReasons || {},
+        wellness: state.wellness || {},
+        reviews: state.reviews || {},
+        deadlines: state.deadlines || []
+      };
+      const payloadStr = JSON.stringify({ habitGrid, addedMeta, wellnessRows, trades, reviews, appState });
       const stEl = document.getElementById("syncStatusText");
       try {
         await fetch(state.syncUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: payloadStr });
@@ -1371,6 +1382,17 @@
       try {
         const json = await callJsonp(state.syncUrl + (state.syncUrl.includes("?") ? "&" : "?") + "action=pull");
         if (json && json.status === "ok") {
+          if (json.appState && typeof json.appState === "object") {
+            const a = json.appState;
+            if (a.baseTemplate) state.baseTemplate = a.baseTemplate;
+            if (Array.isArray(a.recurringRules)) state.recurringRules = a.recurringRules;
+            if (a.extraTasks && typeof a.extraTasks === "object") state.extraTasks = a.extraTasks;
+            if (a.statuses && typeof a.statuses === "object") state.statuses = { ...state.statuses, ...a.statuses };
+            if (a.skipReasons && typeof a.skipReasons === "object") state.skipReasons = { ...state.skipReasons, ...a.skipReasons };
+            if (a.wellness && typeof a.wellness === "object") state.wellness = { ...state.wellness, ...a.wellness };
+            if (a.reviews && typeof a.reviews === "object") state.reviews = { ...state.reviews, ...a.reviews };
+            if (Array.isArray(a.deadlines) && a.deadlines.length) state.deadlines = a.deadlines;
+          }
           (json.habitData || []).forEach(row => {
             if (!row.iso) return;
             FIXED_47_TASKS.forEach(([cat, nm], idx) => {
@@ -1379,16 +1401,18 @@
                 state.statuses[`${row.iso}::${cat}::${nm}`] = v;
               }
             });
-            state.wellness[row.iso] = { sleep: row.sleep, energy: row.energy, mood: row.mood, notes: row.notes };
+            if (row.sleep || row.energy || row.mood || row.notes) {
+              state.wellness[row.iso] = { sleep: row.sleep, energy: row.energy, mood: row.mood, notes: row.notes };
+            }
           });
           if (Array.isArray(json.trades) && json.trades.length) state.trades = json.trades;
           if (json.reviews) {
             Object.keys(json.reviews).forEach(w => { state.reviews[`2026-12::${w}`] = json.reviews[w]; });
           }
-          saveState();
-          renderToday();
-          if (stEl) stEl.textContent = "دریافت از Google Sheets انجام شد • " + new Date().toLocaleTimeString();
-          showToast("اطلاعات از Google Sheets دریافت شد");
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          switchTab(state.activeTab || "today");
+          if (stEl) stEl.textContent = "دریافت کامل از Google Sheets انجام شد • " + new Date().toLocaleTimeString();
+          showToast("همه برنامه‌ها و تیک‌ها از Google Sheets دریافت شد");
         } else {
           showToast("خطا در دریافت از Google Sheets");
         }
