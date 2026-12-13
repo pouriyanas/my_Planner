@@ -6,7 +6,6 @@
   <meta name="theme-color" content="#1E3A34" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" href="manifest.json" />
   <title>Perpetual Personal Planner & Habit Dashboard</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -547,92 +546,101 @@
       "Added / Extra": { bg: "bg-[#E8E2F4]", text: "text-[#3C2A63]" }
     };
 
+    const TEMPLATE_VERSION = 3;
     const DEFAULT_TEMPLATE = {
       6: {
-        "UNI Plan": ["Accounting", "Def"],
+        "UNI Plan": ["Accounting", "Def", "17 Page Accounting", "17 Page QCM", "5 Video Def"],
+        "Learning Plan": ["AI"],
         "Exercise": ["Workout"],
-        "Work": ["Crypto"],
-        "God": ["Meditation", "Thank", "Think"],
-        "Nutrition": ["Multivitamin", "Breakfast", "Lunch", "Powder", "Pill", "Potato", "Dinner", "Magnesium"],
-        "Language": ["10 Min News", "Beginner", "4 Lesson WS"],
-        "Free time": ["Call Sister", "Call Mom", "Call Dad"],
-        "Studying": ["14 Page Facilities", "10 Page Statistics"]
+        "Work": ["Learn Investment"],
+        "God": ["Thank", "Think", "Meditation"],
+        "Nutrition": ["Pill (AM)", "Breakfast", "Lunch", "Powder", "Pill (PM)", "Potato", "Egg", "Dinner", "Magnesium", "Coffee"],
+        "Language": ["10 Min News", "YouTube", "1 Headway", "4 Word Skill", "Series"],
+        "Free time": ["Teeth", "Skincare", "Podcast", "Call"],
+        "Studying": ["12 Page Facilities", "10 Page Statistics"]
       },
       0: {
         "UNI Plan": ["QCM", "PP"],
+        "Learning Plan": ["AI"],
         "Exercise": ["Workout"],
-        "Work": ["Review", "Get Ready"],
-        "God": ["Meditation", "Thank", "Think"],
-        "Nutrition": ["Multivitamin", "Breakfast", "Lunch", "Powder", "Pill", "Potato", "Dinner", "Magnesium"],
-        "Language": ["10 Min News", "Beginner", "4 Lesson WS"],
-        "Free time": ["Call Sister", "Call Mom", "Call Dad"],
-        "Studying": ["14 Page Facilities", "10 Page Statistics"]
+        "Work": ["Learn Investment", "Review", "Get Ready"],
+        "God": ["Thank", "Think", "Meditation"],
+        "Nutrition": ["Pill (AM)", "Breakfast", "Lunch", "Powder", "Pill (PM)", "Potato", "Egg", "Dinner", "Magnesium", "Coffee"],
+        "Language": ["10 Min News", "YouTube", "1 Headway", "4 Word Skill", "Series"],
+        "Free time": ["Teeth", "Skincare", "Podcast", "Call"],
+        "Studying": ["12 Page Facilities", "10 Page Statistics"]
       },
       1: {
         "UNI Plan": ["Accounting", "QCM"],
+        "Learning Plan": ["AI"],
         "Exercise": ["Shower"],
-        "Work": ["Trade"],
-        "God": ["Meditation", "Thank", "Think"],
-        "Nutrition": ["Multivitamin", "Breakfast", "Lunch", "Powder", "Pill", "Potato", "Dinner", "Magnesium"],
-        "Language": ["10 Min News", "Beginner", "4 Lesson WS"],
-        "Free time": ["Call Sister", "Call Mom", "Call Dad"],
-        "Studying": ["14 Page Facilities", "10 Page Statistics"]
+        "Work": ["Trade", "Journal", "Get Ready"],
+        "God": ["Thank", "Think", "Meditation"],
+        "Nutrition": ["Pill (AM)", "Breakfast", "Lunch", "Powder", "Pill (PM)", "Potato", "Egg", "Dinner", "Magnesium", "Coffee"],
+        "Language": ["10 Min News", "YouTube", "1 Headway", "4 Word Skill", "Series"],
+        "Free time": ["Teeth", "Skincare", "Podcast", "Call"],
+        "Studying": ["12 Page Facilities", "10 Page Statistics"]
       },
       2: {
         "UNI Plan": ["Persian", "PP"],
+        "Learning Plan": ["AI"],
         "Exercise": [],
-        "Work": ["Trade"],
-        "God": ["Meditation", "Thank", "Think"],
-        "Nutrition": ["Multivitamin", "Breakfast", "Lunch", "Powder", "Pill", "Potato", "Dinner", "Magnesium"],
-        "Language": ["10 Min News", "Beginner", "4 Lesson WS"],
-        "Free time": ["Call Sister", "Call Mom", "Call Dad"],
-        "Studying": []
+        "Work": ["Trade", "Journal", "Get Ready"],
+        "God": ["Thank", "Think", "Meditation"],
+        "Nutrition": ["Pill (AM)", "Breakfast", "Lunch", "Powder", "Pill (PM)", "Potato", "Egg", "Dinner", "Magnesium", "Coffee"],
+        "Language": ["10 Min News", "YouTube", "1 Headway", "4 Word Skill", "Series"],
+        "Free time": ["Teeth", "Skincare", "Podcast", "Call"],
+        "Studying": ["12 Page Facilities", "10 Page Statistics"]
       },
       3: {
-        "UNI Plan": ["Revolution", "Def", "Def Training", "Simulation", "Simulation Project"],
-        "Exercise": [],
-        "Work": ["Trade"],
-        "God": ["Meditation", "Thank", "Think"],
-        "Nutrition": ["Multivitamin", "Breakfast", "Lunch", "Powder", "Pill", "Potato", "Dinner", "Magnesium"],
-        "Language": ["10 Min News", "Beginner", "4 Lesson WS"],
-        "Free time": ["Call Sister", "Call Mom", "Call Dad"],
-        "Studying": []
+        "UNI Plan": ["Revolution", "Def", "Simulation"],
+        "Learning Plan": ["AI"],
+        "Exercise": ["Shower"],
+        "Work": ["Trade", "Journal", "Get Ready"],
+        "God": ["Thank", "Think", "Meditation"],
+        "Nutrition": ["Pill (AM)", "Breakfast", "Lunch", "Powder", "Pill (PM)", "Potato", "Egg", "Dinner", "Magnesium", "Coffee"],
+        "Language": ["10 Min News", "YouTube", "1 Headway", "4 Word Skill", "Series"],
+        "Free time": ["Teeth", "Skincare", "Podcast", "Call"],
+        "Studying": ["12 Page Facilities", "10 Page Statistics"]
       },
       4: {
-        "UNI Plan": ["QCM Project", "QCM", "Def"],
+        "UNI Plan": ["Simulation Project"],
+        "Learning Plan": ["AI"],
         "Exercise": ["Workout"],
-        "Work": ["Trade"],
-        "God": ["Meditation", "Thank", "Think"],
-        "Nutrition": ["Multivitamin", "Breakfast", "Lunch", "Powder", "Pill", "Potato", "Dinner", "Magnesium"],
-        "Language": ["10 Min News", "Beginner", "4 Lesson WS"],
-        "Free time": ["Call Sister", "Call Mom", "Call Dad"],
-        "Studying": ["14 Page Facilities", "10 Page Statistics"]
+        "Work": ["Learn Investment", "Trade", "Journal", "Get Ready"],
+        "God": ["Thank", "Think", "Meditation"],
+        "Nutrition": ["Pill (AM)", "Breakfast", "Lunch", "Powder", "Pill (PM)", "Potato", "Egg", "Dinner", "Magnesium", "Coffee"],
+        "Language": ["10 Min News", "YouTube", "1 Headway", "4 Word Skill", "Series"],
+        "Free time": ["Teeth", "Skincare", "Podcast", "Call"],
+        "Studying": ["12 Page Facilities", "10 Page Statistics"]
       },
       5: {
-        "UNI Plan": ["Accounting Project", "PP Project"],
+        "UNI Plan": ["PP Project"],
+        "Learning Plan": ["AI"],
         "Exercise": ["Workout", "Shower"],
-        "Work": ["Trade"],
-        "God": ["Meditation", "Thank", "Think"],
-        "Nutrition": ["Multivitamin", "Breakfast", "Lunch", "Powder", "Pill", "Potato", "Dinner", "Magnesium"],
-        "Language": ["10 Min News", "Review Headway", "Review WS", "3 Basic Grammar"],
-        "Free time": ["Call Sister", "Call Mom", "Call Dad"],
-        "Studying": ["14 Page Facilities", "10 Page Statistics"]
+        "Work": ["Learn Investment", "Trade", "Journal", "Get Ready"],
+        "God": ["Thank", "Think", "Meditation"],
+        "Nutrition": ["Pill (AM)", "Breakfast", "Lunch", "Powder", "Pill (PM)", "Potato", "Egg", "Dinner", "Magnesium", "Coffee"],
+        "Language": ["10 Min News", "YouTube", "Review Headway", "Review Word Skill", "3 Basic Grammar"],
+        "Free time": ["Teeth", "Skincare", "Podcast", "Call"],
+        "Studying": ["12 Page Facilities", "10 Page Statistics"]
       }
     };
 
-    const FIXED_40_TASKS = [
-      ["UNI Plan","Accounting"],["UNI Plan","Def"],["UNI Plan","QCM"],["UNI Plan","PP"],
-      ["UNI Plan","Persian"],["UNI Plan","Revolution"],["UNI Plan","Def Training"],["UNI Plan","Simulation"],
-      ["UNI Plan","Simulation Project"],["UNI Plan","QCM Project"],["UNI Plan","Accounting Project"],["UNI Plan","PP Project"],
+    const FIXED_47_TASKS = [
+      ["UNI Plan","Accounting"],["UNI Plan","Def"],["UNI Plan","17 Page Accounting"],["UNI Plan","17 Page QCM"],["UNI Plan","5 Video Def"],
+      ["UNI Plan","QCM"],["UNI Plan","PP"],["UNI Plan","Persian"],["UNI Plan","Revolution"],["UNI Plan","Simulation"],
+      ["UNI Plan","Simulation Project"],["UNI Plan","PP Project"],
+      ["Learning Plan","AI"],
       ["Exercise","Workout"],["Exercise","Shower"],
-      ["Work","Crypto"],["Work","Review"],["Work","Get Ready"],["Work","Trade"],
-      ["God","Meditation"],["God","Thank"],["God","Think"],
-      ["Nutrition","Multivitamin"],["Nutrition","Breakfast"],["Nutrition","Lunch"],["Nutrition","Powder"],
-      ["Nutrition","Pill"],["Nutrition","Potato"],["Nutrition","Dinner"],["Nutrition","Magnesium"],
-      ["Language","10 Min News"],["Language","Beginner"],["Language","4 Lesson WS"],
-      ["Language","Review Headway"],["Language","Review WS"],["Language","3 Basic Grammar"],
-      ["Free time","Call Sister"],["Free time","Call Mom"],["Free time","Call Dad"],
-      ["Studying","14 Page Facilities"],["Studying","10 Page Statistics"]
+      ["Work","Learn Investment"],["Work","Review"],["Work","Get Ready"],["Work","Trade"],["Work","Journal"],
+      ["God","Thank"],["God","Think"],["God","Meditation"],
+      ["Nutrition","Pill (AM)"],["Nutrition","Breakfast"],["Nutrition","Lunch"],["Nutrition","Powder"],["Nutrition","Pill (PM)"],
+      ["Nutrition","Potato"],["Nutrition","Egg"],["Nutrition","Dinner"],["Nutrition","Magnesium"],["Nutrition","Coffee"],
+      ["Language","10 Min News"],["Language","YouTube"],["Language","1 Headway"],["Language","4 Word Skill"],["Language","Series"],
+      ["Language","Review Headway"],["Language","Review Word Skill"],["Language","3 Basic Grammar"],
+      ["Free time","Teeth"],["Free time","Skincare"],["Free time","Podcast"],["Free time","Call"],
+      ["Studying","12 Page Facilities"],["Studying","10 Page Statistics"]
     ];
 
     function getTodayIso() {
@@ -649,6 +657,7 @@
         activeTab: "today",
         darkMode: false,
         syncUrl: "",
+        templateVersion: TEMPLATE_VERSION,
         baseTemplate: JSON.parse(JSON.stringify(DEFAULT_TEMPLATE)),
         recurringRules: [], // { id, name, cat, days: [0..6], repeatWeeks: 0|N, startDate }
         statuses: {},       // { "YYYY-MM-DD::cat::name": "Done"|"Partial"|"Skip" }
@@ -675,9 +684,12 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           const init = createInitialState();
+          const needsTemplateUpgrade = !parsed.templateVersion || parsed.templateVersion < TEMPLATE_VERSION;
           return {
             ...init,
             ...parsed,
+            templateVersion: TEMPLATE_VERSION,
+            baseTemplate: needsTemplateUpgrade ? JSON.parse(JSON.stringify(DEFAULT_TEMPLATE)) : (parsed.baseTemplate || init.baseTemplate),
             currentMonth: getTodayIso().slice(0, 7),
             selectedDate: getTodayIso()
           };
@@ -1017,7 +1029,7 @@
         </tr>`;
       }).join("");
 
-      const catKeys = ["UNI Plan", "Exercise", "Work", "God", "Nutrition", "Language", "Free time", "Studying", "Added / Extra"];
+      const catKeys = ["UNI Plan", "Learning Plan", "Exercise", "Work", "God", "Nutrition", "Language", "Free time", "Studying", "Added / Extra"];
       document.getElementById("dashCatBody").innerHTML = catKeys.map(c => {
         const s = catStats[c] || { sched: 0, done: 0, skip: 0 };
         const rate = s.sched > 0 ? (s.done / s.sched) * 100 : 0;
@@ -1316,7 +1328,7 @@
       const decDays = getMonthDays("2026-12").filter(d => d.day >= 5);
       const habitGrid = decDays.map(d => {
         const tasks = getTasksForDay(d);
-        const fixedCols = FIXED_40_TASKS.map(([cat, nm]) => {
+        const fixedCols = FIXED_47_TASKS.map(([cat, nm]) => {
           const found = tasks.find(t => t.cat === cat && t.name === nm);
           if (!found) return "—";
           return state.statuses[found.key] || "";
@@ -1361,7 +1373,7 @@
         if (json && json.status === "ok") {
           (json.habitData || []).forEach(row => {
             if (!row.iso) return;
-            FIXED_40_TASKS.forEach(([cat, nm], idx) => {
+            FIXED_47_TASKS.forEach(([cat, nm], idx) => {
               const v = row.tasks[idx];
               if (v === "Done" || v === "Partial" || v === "Skip") {
                 state.statuses[`${row.iso}::${cat}::${nm}`] = v;
@@ -1670,7 +1682,6 @@
     applyTheme();
     updateMonthHeader();
     switchTab(state.activeTab || "today");
-    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
   </script>
 </body>
 </html>
