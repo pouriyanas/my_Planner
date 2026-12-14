@@ -47,10 +47,17 @@
   <!-- Top Header -->
   <header class="sticky top-0 z-30 bg-[#1E3A34] text-white shadow-md">
     <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-3">
         <div>
-          <h1 class="text-sm sm:text-base font-bold tracking-tight">پلنر شخصی دائمی</h1>
+          <h1 class="text-sm sm:text-base font-bold tracking-tight flex items-center gap-2">
+            <span>پلنر شخصی دائمی</span>
+            <span id="activeProfileBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-[#C89B3C] text-[#1E3A34] font-bold">پوریا</span>
+          </h1>
           <p id="headerMonthLabel" class="text-[11px] text-[#C89B3C] font-medium">برنامه‌ریزی تمام‌ماه‌های سال</p>
+        </div>
+        <div class="flex items-center bg-white/10 rounded-xl p-0.5 gap-0.5" id="profileSwitcher">
+          <button type="button" data-profile="pouriya" class="profile-btn px-2.5 py-1 text-xs font-bold rounded-lg transition">پوریا</button>
+          <button type="button" data-profile="fatereh" class="profile-btn px-2.5 py-1 text-xs font-bold rounded-lg transition">فاطره</button>
         </div>
       </div>
 
@@ -115,6 +122,16 @@
             <div id="todayTotalCount" class="font-bold text-sm">0</div>
           </div>
         </div>
+      </div>
+
+      <!-- Couple Shared Overview Card -->
+      <div id="coupleTodayCard" class="card-surface bg-white rounded-2xl p-3 shadow-sm border border-gray-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="font-bold text-gray-500">نمای مشترک امروز:</span>
+          <span class="px-2.5 py-1 rounded-xl bg-[#EAF2EF] text-[#1E3A34] font-bold">پوریا: <span id="couplePouriyaScore">0%</span> (<span id="couplePouriyaDone">0</span>/<span id="couplePouriyaTotal">0</span>)</span>
+          <span class="px-2.5 py-1 rounded-xl bg-[#FDF2F8] text-[#831843] font-bold">فاطره: <span id="coupleFaterehScore">0%</span> (<span id="coupleFaterehDone">0</span>/<span id="coupleFaterehTotal">0</span>)</span>
+        </div>
+        <button id="btnQuickSwitchPartner" type="button" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 transition">مشاهده برنامه فاطره</button>
       </div>
 
       <!-- Quick Ad-hoc Task for Today Only -->
@@ -546,8 +563,8 @@
       "Added / Extra": { bg: "bg-[#E8E2F4]", text: "text-[#3C2A63]" }
     };
 
-    const TEMPLATE_VERSION = 3;
-    const DEFAULT_TEMPLATE = {
+    const TEMPLATE_VERSION = 4;
+    const POURIYA_TEMPLATE = {
       6: {
         "UNI Plan": ["Accounting", "Def", "17 Page Accounting", "17 Page QCM", "5 Video Def"],
         "Learning Plan": ["AI"],
@@ -627,7 +644,73 @@
       }
     };
 
-    const FIXED_47_TASKS = [
+    const FATEREH_TEMPLATE = {
+      6: {
+        "UNI Plan": ["حقوق و دستمزد", "۱۷ حقوق و دستمزد", "۱۷ مدیریت کیفیت", "۵ ویدیو دیفرانسیل"],
+        "Learning Plan": ["AI"],
+        "Exercise": ["Workout"],
+        "Nutrition": ["Pill (AM)", "Breakfast", "ناهار", "Pill (PM)", "شام", "میان وعده", "آب"],
+        "Language": ["YouTube", "1 Headway", "4 Word Skill", "سریال"],
+        "Free time": ["Teeth", "Skincare", "Call", "تایپ ده انگشتی", "چک کردن پیام ها", "صحبت راجب روز"],
+        "Studying": ["۱۲ طرح ریزی", "10 Page Statistics"]
+      },
+      0: {
+        "UNI Plan": ["کامپیوتر", "مدیریت", "دیفرانسیل", "۱۷ حقوق و دستمزد", "۱۷ مدیریت کیفیت", "۵ ویدیو دیفرانسیل"],
+        "Learning Plan": ["AI"],
+        "Exercise": ["Workout"],
+        "Nutrition": ["Pill (AM)", "Breakfast", "ناهار", "Pill (PM)", "شام", "میان وعده", "آب"],
+        "Language": ["YouTube", "1 Headway", "4 Word Skill", "سریال"],
+        "Free time": ["Teeth", "Skincare", "Call", "تایپ ده انگشتی", "چک کردن پیام ها", "صحبت راجب روز"],
+        "Studying": ["۱۲ طرح ریزی", "10 Page Statistics"]
+      },
+      1: {
+        "UNI Plan": ["مدیریت", "حقوق و دستمزد", "انقلاب", "۱۷ حقوق و دستمزد", "۱۷ مدیریت کیفیت", "۵ ویدیو دیفرانسیل"],
+        "Learning Plan": ["AI"],
+        "Exercise": ["Shower"],
+        "Nutrition": ["Pill (AM)", "Breakfast", "ناهار", "Pill (PM)", "شام", "میان وعده", "آب"],
+        "Language": ["YouTube", "1 Headway", "4 Word Skill", "سریال"],
+        "Free time": ["Teeth", "Skincare", "Call", "تایپ ده انگشتی", "چک کردن پیام ها", "صحبت راجب روز"],
+        "Studying": ["۱۲ طرح ریزی", "10 Page Statistics"]
+      },
+      2: {
+        "UNI Plan": ["ادبیات فارسی", "دیفرانسیل", "۱۷ حقوق و دستمزد", "۱۷ مدیریت کیفیت", "۵ ویدیو دیفرانسیل"],
+        "Learning Plan": ["AI"],
+        "Exercise": [],
+        "Nutrition": ["Pill (AM)", "Breakfast", "ناهار", "Pill (PM)", "شام", "میان وعده", "آب"],
+        "Language": ["YouTube", "1 Headway", "4 Word Skill", "سریال"],
+        "Free time": ["Teeth", "Skincare", "Call", "تایپ ده انگشتی", "چک کردن پیام ها", "صحبت راجب روز"],
+        "Studying": ["۱۲ طرح ریزی", "10 Page Statistics"]
+      },
+      3: {
+        "UNI Plan": ["ورزش", "کامپیوتر", "Simulation", "۱۷ حقوق و دستمزد", "۱۷ مدیریت کیفیت", "۵ ویدیو دیفرانسیل"],
+        "Learning Plan": ["AI"],
+        "Exercise": ["Shower"],
+        "Nutrition": ["Pill (AM)", "Breakfast", "ناهار", "Pill (PM)", "شام", "میان وعده", "آب"],
+        "Language": ["YouTube", "1 Headway", "4 Word Skill", "سریال"],
+        "Free time": ["Teeth", "Skincare", "Call", "تایپ ده انگشتی", "چک کردن پیام ها", "صحبت راجب روز"],
+        "Studying": ["۱۲ طرح ریزی", "10 Page Statistics"]
+      },
+      4: {
+        "UNI Plan": ["Simulation Project", "۱۷ حقوق و دستمزد", "۱۷ مدیریت کیفیت", "۵ ویدیو دیفرانسیل"],
+        "Learning Plan": ["AI"],
+        "Exercise": ["Workout"],
+        "Nutrition": ["Pill (AM)", "Breakfast", "ناهار", "Pill (PM)", "شام", "میان وعده", "آب"],
+        "Language": ["YouTube", "1 Headway", "4 Word Skill", "سریال"],
+        "Free time": ["Teeth", "Skincare", "Call", "تایپ ده انگشتی", "چک کردن پیام ها", "صحبت راجب روز"],
+        "Studying": ["۱۲ طرح ریزی", "10 Page Statistics"]
+      },
+      5: {
+        "UNI Plan": ["پایانترما", "۱۷ حقوق و دستمزد", "۱۷ مدیریت کیفیت", "۵ ویدیو دیفرانسیل"],
+        "Learning Plan": ["AI"],
+        "Exercise": ["Workout", "Shower"],
+        "Nutrition": ["Pill (AM)", "Breakfast", "ناهار", "Pill (PM)", "شام", "میان وعده", "آب"],
+        "Language": ["10 Min News", "YouTube", "Review Headway", "Review Word Skill", "3 Basic Grammar"],
+        "Free time": ["Teeth", "Skincare", "Call", "تایپ ده انگشتی", "چک کردن پیام ها", "صحبت راجب روز"],
+        "Studying": ["12 Page Facilities", "10 Page Statistics"]
+      }
+    };
+
+    const POURIYA_FIXED_TASKS = [
       ["UNI Plan","Accounting"],["UNI Plan","Def"],["UNI Plan","17 Page Accounting"],["UNI Plan","17 Page QCM"],["UNI Plan","5 Video Def"],
       ["UNI Plan","QCM"],["UNI Plan","PP"],["UNI Plan","Persian"],["UNI Plan","Revolution"],["UNI Plan","Simulation"],
       ["UNI Plan","Simulation Project"],["UNI Plan","PP Project"],
@@ -643,59 +726,143 @@
       ["Studying","12 Page Facilities"],["Studying","10 Page Statistics"]
     ];
 
-    function getTodayIso() {
-      const now = new Date();
-      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-    }
+    const FATEREH_FIXED_TASKS = [
+      ["UNI Plan","حقوق و دستمزد"],["UNI Plan","۱۷ حقوق و دستمزد"],["UNI Plan","۱۷ مدیریت کیفیت"],["UNI Plan","۵ ویدیو دیفرانسیل"],
+      ["UNI Plan","کامپیوتر"],["UNI Plan","مدیریت"],["UNI Plan","دیفرانسیل"],["UNI Plan","انقلاب"],["UNI Plan","ادبیات فارسی"],
+      ["UNI Plan","ورزش"],["UNI Plan","Simulation"],["UNI Plan","Simulation Project"],["UNI Plan","پایانترما"],
+      ["Learning Plan","AI"],
+      ["Exercise","Workout"],["Exercise","Shower"],
+      ["Nutrition","Pill (AM)"],["Nutrition","Breakfast"],["Nutrition","ناهار"],["Nutrition","Pill (PM)"],["Nutrition","شام"],
+      ["Nutrition","میان وعده"],["Nutrition","آب"],
+      ["Language","YouTube"],["Language","1 Headway"],["Language","4 Word Skill"],["Language","سریال"],
+      ["Language","10 Min News"],["Language","Review Headway"],["Language","Review Word Skill"],["Language","3 Basic Grammar"],
+      ["Free time","Teeth"],["Free time","Skincare"],["Free time","Call"],["Free time","تایپ ده انگشتی"],
+      ["Free time","چک کردن پیام ها"],["Free time","صحبت راجب روز"],
+      ["Studying","۱۲ طرح ریزی"],["Studying","12 Page Facilities"],["Studying","10 Page Statistics"]
+    ];
 
-    function createInitialState() {
-      const todayIso = getTodayIso();
-      return {
-        currentMonth: todayIso.slice(0, 7),
-        selectedDate: todayIso,
-        selectedWeek: 1,
-        activeTab: "today",
-        darkMode: false,
-        syncUrl: "",
-        templateVersion: TEMPLATE_VERSION,
-        baseTemplate: JSON.parse(JSON.stringify(DEFAULT_TEMPLATE)),
-        recurringRules: [], // { id, name, cat, days: [0..6], repeatWeeks: 0|N, startDate }
-        statuses: {},       // { "YYYY-MM-DD::cat::name": "Done"|"Partial"|"Skip" }
-        skipReasons: {},    // { "YYYY-MM-DD::cat::name": "خستگی"|"کمبود وقت"|... }
-        extraTasks: {},     // { "YYYY-MM-DD": [{ id, cat, name }] }
-        wellness: {},       // { "YYYY-MM-DD": { sleep, energy, mood, notes } }
-        trades: [],
-        reviews: {},        // { "YYYY-MM::w": { wins, obstacles, lessons, priorities, rating } }
+    const PROFILES_META = {
+      pouriya: {
+        id: "pouriya",
+        name: "پوریا",
+        enName: "Pouriya",
+        defaultTemplate: POURIYA_TEMPLATE,
+        fixedTasks: POURIYA_FIXED_TASKS,
         deadlines: [
           { name: "Accounting Project", date: "2026-12-25" },
           { name: "PP Project", date: "2026-12-27" },
           { name: "QCM Project", date: "2026-12-28" },
           { name: "Simulation Project", date: "2026-12-30" }
         ]
+      },
+      fatereh: {
+        id: "fatereh",
+        name: "فاطره",
+        enName: "Fatereh",
+        defaultTemplate: FATEREH_TEMPLATE,
+        fixedTasks: FATEREH_FIXED_TASKS,
+        deadlines: [
+          { name: "Simulation Project", date: "2026-12-25" },
+          { name: "پایانترما", date: "2026-12-28" }
+        ]
+      }
+    };
+
+    function getTodayIso() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    function createProfileState(pid) {
+      const meta = PROFILES_META[pid] || PROFILES_META.pouriya;
+      return {
+        name: meta.name,
+        baseTemplate: JSON.parse(JSON.stringify(meta.defaultTemplate)),
+        recurringRules: [],
+        statuses: {},
+        skipReasons: {},
+        extraTasks: {},
+        wellness: {},
+        trades: [],
+        reviews: {},
+        deadlines: JSON.parse(JSON.stringify(meta.deadlines))
+      };
+    }
+
+    function createInitialState() {
+      const todayIso = getTodayIso();
+      return {
+        templateVersion: TEMPLATE_VERSION,
+        activeProfile: "pouriya",
+        currentMonth: todayIso.slice(0, 7),
+        selectedDate: todayIso,
+        selectedWeek: 1,
+        activeTab: "today",
+        darkMode: false,
+        syncUrl: "",
+        profiles: {
+          pouriya: createProfileState("pouriya"),
+          fatereh: createProfileState("fatereh")
+        }
       };
     }
 
     let state = loadState();
     let charts = {};
 
+    function curProfile(pid) {
+      const id = pid || state.activeProfile || "pouriya";
+      if (!state.profiles) state.profiles = { pouriya: createProfileState("pouriya"), fatereh: createProfileState("fatereh") };
+      if (!state.profiles[id]) state.profiles[id] = createProfileState(id);
+      return state.profiles[id];
+    }
+
     function loadState() {
+      const init = createInitialState();
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          const init = createInitialState();
-          const needsTemplateUpgrade = !parsed.templateVersion || parsed.templateVersion < TEMPLATE_VERSION;
+          if (!parsed.profiles) {
+            const pState = createProfileState("pouriya");
+            if (parsed.recurringRules) pState.recurringRules = parsed.recurringRules;
+            if (parsed.statuses) pState.statuses = parsed.statuses;
+            if (parsed.skipReasons) pState.skipReasons = parsed.skipReasons;
+            if (parsed.extraTasks) pState.extraTasks = parsed.extraTasks;
+            if (parsed.wellness) pState.wellness = parsed.wellness;
+            if (parsed.trades) pState.trades = parsed.trades;
+            if (parsed.reviews) pState.reviews = parsed.reviews;
+            if (parsed.deadlines) pState.deadlines = parsed.deadlines;
+            return {
+              ...init,
+              activeProfile: "pouriya",
+              darkMode: Boolean(parsed.darkMode),
+              syncUrl: parsed.syncUrl || "",
+              activeTab: parsed.activeTab || "today",
+              profiles: {
+                pouriya: pState,
+                fatereh: createProfileState("fatereh")
+              }
+            };
+          }
+          const upgrade = !parsed.templateVersion || parsed.templateVersion < TEMPLATE_VERSION;
+          const pPouriya = { ...createProfileState("pouriya"), ...(parsed.profiles.pouriya || {}) };
+          const pFatereh = { ...createProfileState("fatereh"), ...(parsed.profiles.fatereh || {}) };
+          if (upgrade) {
+            pPouriya.baseTemplate = JSON.parse(JSON.stringify(POURIYA_TEMPLATE));
+            pFatereh.baseTemplate = JSON.parse(JSON.stringify(FATEREH_TEMPLATE));
+          }
           return {
             ...init,
             ...parsed,
             templateVersion: TEMPLATE_VERSION,
-            baseTemplate: needsTemplateUpgrade ? JSON.parse(JSON.stringify(DEFAULT_TEMPLATE)) : (parsed.baseTemplate || init.baseTemplate),
             currentMonth: getTodayIso().slice(0, 7),
-            selectedDate: getTodayIso()
+            selectedDate: getTodayIso(),
+            profiles: { pouriya: pPouriya, fatereh: pFatereh }
           };
         }
       } catch (e) {}
-      return createInitialState();
+      return init;
     }
 
     function saveState() {
@@ -738,30 +905,32 @@
       return diffDays < Number(rule.repeatWeeks) * 7;
     }
 
-    function getTasksForDay(dayObj) {
-      const tpl = state.baseTemplate[dayObj.weekday] || {};
+    function getTasksForDay(dayObj, pid) {
+      const prof = curProfile(pid);
+      const tpl = prof.baseTemplate[dayObj.weekday] || {};
       const list = [];
       Object.keys(tpl).forEach(cat => {
         (tpl[cat] || []).forEach(name => {
           list.push({ key: `${dayObj.iso}::${cat}::${name}`, cat, name, isExtra: false, source: "base" });
         });
       });
-      (state.recurringRules || []).forEach(rule => {
+      (prof.recurringRules || []).forEach(rule => {
         if (ruleAppliesToDay(rule, dayObj.iso, dayObj.weekday)) {
           list.push({ key: `${dayObj.iso}::${rule.cat}::${rule.name}`, cat: rule.cat, name: rule.name, isExtra: true, source: "rule" });
         }
       });
-      (state.extraTasks[dayObj.iso] || []).forEach(ex => {
+      (prof.extraTasks[dayObj.iso] || []).forEach(ex => {
         list.push({ key: `${dayObj.iso}::extra::${ex.id}`, id: ex.id, cat: ex.cat || "Added / Extra", name: ex.name, isExtra: true, source: "adhoc" });
       });
       return list;
     }
 
-    function getDayMetrics(dayObj) {
-      const tasks = getTasksForDay(dayObj);
+    function getDayMetrics(dayObj, pid) {
+      const prof = curProfile(pid);
+      const tasks = getTasksForDay(dayObj, pid);
       let done = 0, partial = 0, skip = 0;
       tasks.forEach(t => {
-        const st = state.statuses[t.key];
+        const st = prof.statuses[t.key];
         if (st === "Done") done++;
         else if (st === "Partial") partial++;
         else if (st === "Skip") skip++;
@@ -776,6 +945,14 @@
     }
 
     function updateMonthHeader() {
+      const pid = state.activeProfile || "pouriya";
+      const meta = PROFILES_META[pid] || PROFILES_META.pouriya;
+      const badge = document.getElementById("activeProfileBadge");
+      if (badge) badge.textContent = meta.name;
+      document.querySelectorAll(".profile-btn").forEach(btn => {
+        const active = btn.dataset.profile === pid;
+        btn.className = "profile-btn px-2.5 py-1 text-xs font-bold rounded-lg transition " + (active ? "bg-[#C89B3C] text-[#1E3A34] shadow-sm" : "text-white/80 hover:bg-white/10");
+      });
       document.getElementById("monthPicker").value = state.currentMonth;
       const [y, m] = state.currentMonth.split("-").map(Number);
       const label = new Date(y, m - 1, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
@@ -843,8 +1020,8 @@
       document.getElementById("todayTasksContainer").innerHTML = Object.keys(grouped).map(cat => {
         const style = CAT_COLORS[cat] || CAT_COLORS["Added / Extra"];
         const rows = grouped[cat].map(t => {
-          const st = state.statuses[t.key] || "";
-          const reason = state.skipReasons[t.key] || "";
+          const st = curProfile().statuses[t.key] || "";
+          const reason = curProfile().skipReasons[t.key] || "";
           return `
             <div class="flex items-center justify-between gap-2 py-2 border-b border-gray-200/40 last:border-0">
               <div class="flex items-center gap-2 min-w-0">
@@ -872,11 +1049,24 @@
         `;
       }).join("");
 
-      const w = state.wellness[dayObj.iso] || {};
+      const w = curProfile().wellness[dayObj.iso] || {};
       document.getElementById("sleepInput").value = w.sleep ?? "";
       document.getElementById("energyInput").value = w.energy ?? "";
       document.getElementById("moodInput").value = w.mood ?? "";
       document.getElementById("dailyNotesInput").value = w.notes ?? "";
+      const pStats = getDayMetrics(dayObj, "pouriya");
+      const fStats = getDayMetrics(dayObj, "fatereh");
+      const elPS = document.getElementById("couplePouriyaScore");
+      if (elPS) {
+        elPS.textContent = `${pStats.pct.toFixed(0)}%`;
+        document.getElementById("couplePouriyaDone").textContent = pStats.done;
+        document.getElementById("couplePouriyaTotal").textContent = pStats.total;
+        document.getElementById("coupleFaterehScore").textContent = `${fStats.pct.toFixed(0)}%`;
+        document.getElementById("coupleFaterehDone").textContent = fStats.done;
+        document.getElementById("coupleFaterehTotal").textContent = fStats.total;
+        const swBtn = document.getElementById("btnQuickSwitchPartner");
+        if (swBtn) swBtn.textContent = state.activeProfile === "pouriya" ? "مشاهده برنامه فاطره" : "مشاهده برنامه پوریا";
+      }
     }
 
     function calcHabitStreak(habitName) {
@@ -885,7 +1075,7 @@
       days.forEach(d => {
         const tasks = getTasksForDay(d).filter(t => t.name === habitName);
         if (!tasks.length) return;
-        const done = tasks.some(t => state.statuses[t.key] === "Done");
+        const done = tasks.some(t => curProfile().statuses[t.key] === "Done");
         if (done) { cur++; best = Math.max(best, cur); }
         else { cur = 0; }
       });
@@ -919,19 +1109,19 @@
           const bucket = t.isExtra ? "Added / Extra" : t.cat;
           if (!catStats[bucket]) catStats[bucket] = { sched: 0, done: 0, partial: 0, skip: 0 };
           catStats[bucket].sched++;
-          const st = state.statuses[t.key];
+          const st = curProfile().statuses[t.key];
           if (st === "Done") catStats[bucket].done++;
           else if (st === "Partial") catStats[bucket].partial++;
           else if (st === "Skip") {
             catStats[bucket].skip++;
-            const rsn = state.skipReasons[t.key] || "سایر";
+            const rsn = curProfile().skipReasons[t.key] || "سایر";
             skipReasonCounts[rsn] = (skipReasonCounts[rsn] || 0) + 1;
           }
           if (t.cat === "UNI Plan") { dayUniTot++; if (st === "Done") dayUniDone++; }
           if (t.name === "Workout" && st === "Done") dayWorkoutDone = true;
         });
 
-        const w = state.wellness[d.iso] || {};
+        const w = curProfile().wellness[d.iso] || {};
         const slp = parseFloat(w.sleep);
         const eng = parseFloat(w.energy);
         if (!isNaN(slp) && slp > 0) {
@@ -973,7 +1163,7 @@
 
       // Deadlines
       const todayMs = new Date(getTodayIso() + "T00:00:00").getTime();
-      document.getElementById("deadlinesBox").innerHTML = state.deadlines.map((dl, idx) => {
+      document.getElementById("deadlinesBox").innerHTML = curProfile().deadlines.map((dl, idx) => {
         const diff = Math.ceil((new Date(dl.date + "T00:00:00").getTime() - todayMs) / 86400000);
         const badge = diff < 0 ? "گذشته" : diff === 0 ? "امروز!" : `${diff} روز مانده`;
         return `<div class="flex items-center justify-between gap-2 sub-surface bg-[#FAF8F5] px-2.5 py-1.5 rounded-xl border border-gray-200">
@@ -991,8 +1181,8 @@
       const woUniPct = workoutUniTot ? (workoutUniDone / workoutUniTot) * 100 : 0;
       const rsUniPct = restUniTot ? (restUniDone / restUniTot) * 100 : 0;
       let hiSlpWin = 0, hiSlpTrades = 0;
-      state.trades.forEach(tr => {
-        const w = state.wellness[tr.date];
+      curProfile().trades.forEach(tr => {
+        const w = curProfile().wellness[tr.date];
         if (w && parseFloat(w.sleep) >= 7 && (tr.outcome === "Win" || tr.outcome === "Loss")) {
           hiSlpTrades++;
           if (tr.outcome === "Win") hiSlpWin++;
@@ -1029,7 +1219,8 @@
         </tr>`;
       }).join("");
 
-      const catKeys = ["UNI Plan", "Learning Plan", "Exercise", "Work", "God", "Nutrition", "Language", "Free time", "Studying", "Added / Extra"];
+      const allCatKeys = ["UNI Plan", "Learning Plan", "Exercise", "Work", "God", "Nutrition", "Language", "Free time", "Studying", "Added / Extra"];
+      const catKeys = allCatKeys.filter(c => c === "Added / Extra" || (catStats[c] && (catStats[c].sched > 0 || catStats[c].done > 0)));
       document.getElementById("dashCatBody").innerHTML = catKeys.map(c => {
         const s = catStats[c] || { sched: 0, done: 0, skip: 0 };
         const rate = s.sched > 0 ? (s.done / s.sched) * 100 : 0;
@@ -1070,10 +1261,10 @@
     function renderWeekly() {
       // Custom Recurring Rules list
       const rulesEl = document.getElementById("customRulesList");
-      if (!state.recurringRules.length) {
+      if (!curProfile().recurringRules.length) {
         rulesEl.innerHTML = `<div class="opacity-60">هنوز فعالیت تکرارشونده‌ای اضافه نکرده‌اید. روی «+ افزودن فعالیت برنامه‌ریزی‌شده» بزنید.</div>`;
       } else {
-        rulesEl.innerHTML = state.recurringRules.map(r => {
+        rulesEl.innerHTML = curProfile().recurringRules.map(r => {
           const dStr = r.days.map(x => DAY_NAMES[x]).join(", ");
           const repStr = (!r.repeatWeeks || Number(r.repeatWeeks) === 0) ? "همیشگی" : `${r.repeatWeeks} هفته`;
           return `<div class="sub-surface bg-[#FAF8F5] px-3 py-2 rounded-xl border border-gray-200 flex flex-wrap items-center justify-between gap-2">
@@ -1131,7 +1322,7 @@
 
     function getTradeStats(monthFilter) {
       let hours = 0, wins = 0, losses = 0, trades = 0, pnl = 0;
-      state.trades.filter(t => !monthFilter || (t.date && t.date.startsWith(monthFilter))).forEach(t => {
+      curProfile().trades.filter(t => !monthFilter || (t.date && t.date.startsWith(monthFilter))).forEach(t => {
         hours += parseFloat(t.hours) || 0;
         pnl += parseFloat(t.pnl) || 0;
         if (["Win", "Loss", "Breakeven"].includes(t.outcome)) trades++;
@@ -1142,7 +1333,7 @@
     }
 
     function renderJournal() {
-      const mTrades = state.trades.filter(t => t.date && t.date.startsWith(state.currentMonth));
+      const mTrades = curProfile().trades.filter(t => t.date && t.date.startsWith(state.currentMonth));
       const s = getTradeStats(state.currentMonth);
       document.getElementById("jKpiHours").textContent = s.hours.toFixed(1);
       document.getElementById("jKpiTrades").textContent = s.trades;
@@ -1209,13 +1400,13 @@
         wkDays.forEach(d => {
           const m = getDayMetrics(d);
           sched += m.total; done += m.done; skip += m.skip; pctSum += m.pct;
-          const s = parseFloat((state.wellness[d.iso] || {}).sleep);
+          const s = parseFloat((curProfile().wellness[d.iso] || {}).sleep);
           if (!isNaN(s) && s > 0) { slpSum += s; slpCnt++; }
         });
         const avgPct = wkDays.length ? pctSum / wkDays.length : 0;
         const avgSlp = slpCnt ? slpSum / slpCnt : 0;
         const rKey = `${state.currentMonth}::${w}`;
-        const rv = state.reviews[rKey] || state.reviews[w] || {};
+        const rv = curProfile().reviews[rKey] || curProfile().reviews[w] || {};
         return `<div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-gray-200/50">
             <h3 class="text-sm font-bold">بازبینی هفته ${w} (${state.currentMonth})</h3>
@@ -1273,11 +1464,11 @@
       days.forEach(d => {
         const tasks = getTasksForDay(d);
         const m = getDayMetrics(d);
-        const w = state.wellness[d.iso] || {};
+        const w = curProfile().wellness[d.iso] || {};
         const cols = allNames.map(nm => {
           const found = tasks.find(t => t.name === nm);
           if (!found) return "—";
-          return state.statuses[found.key] || "";
+          return curProfile().statuses[found.key] || "";
         });
         htRows.push([d.iso, `Week ${d.week}`, ...cols, m.done, m.partial, m.skip, m.total, `${m.pct.toFixed(1)}%`, w.sleep || "", w.energy || "", w.mood || "", w.notes || ""]);
       });
@@ -1285,7 +1476,7 @@
 
       // 4. Work & Trade Journal Sheet
       const jRows = [["Date", "Focus", "Hours", "Pair", "Direction", "Net P&L ($)", "Outcome", "Rule Followed", "Notes"]];
-      state.trades.filter(t => t.date && t.date.startsWith(state.currentMonth)).forEach(t => {
+      curProfile().trades.filter(t => t.date && t.date.startsWith(state.currentMonth)).forEach(t => {
         jRows.push([t.date, t.focus, t.hours, t.pair, t.dir, t.pnl, t.outcome, t.rule, t.note]);
       });
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(jRows), "Work & Trade Journal");
@@ -1293,12 +1484,13 @@
       // 5. Weekly Review Sheet
       const revRows = [["Week", "Biggest Wins", "Obstacles", "Key Lessons", "Top 3 Priorities"]];
       Object.keys(wkMap).forEach(w => {
-        const rv = state.reviews[`${state.currentMonth}::${w}`] || state.reviews[w] || {};
+        const rv = curProfile().reviews[`${state.currentMonth}::${w}`] || curProfile().reviews[w] || {};
         revRows.push([`Week ${w}`, rv.wins || "", rv.obstacles || "", rv.lessons || "", rv.priorities || ""]);
       });
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(revRows), "Weekly Review");
 
-      XLSX.writeFile(wb, `Planner_Report_${state.currentMonth}.xlsx`);
+      const pEn = (PROFILES_META[state.activeProfile] || PROFILES_META.pouriya).enName;
+      XLSX.writeFile(wb, `Planner_Report_${pEn}_${state.currentMonth}.xlsx`);
       showToast(`کارنامه اکسل ${state.currentMonth} دانلود شد`);
     }
 
@@ -1325,54 +1517,88 @@
 
     async function syncToGoogleSheet(silent) {
       if (!state.syncUrl) { if (!silent) showToast("ابتدا لینک Apps Script را وارد کنید"); return; }
+      const pid = state.activeProfile || "pouriya";
+      const meta = PROFILES_META[pid] || PROFILES_META.pouriya;
+      const prof = curProfile(pid);
       const decDays = getMonthDays("2026-12").filter(d => d.day >= 5);
       const habitGrid = decDays.map(d => {
-        const tasks = getTasksForDay(d);
-        const fixedCols = FIXED_47_TASKS.map(([cat, nm]) => {
+        const tasks = getTasksForDay(d, pid);
+        const fixedCols = meta.fixedTasks.map(([cat, nm]) => {
           const found = tasks.find(t => t.cat === cat && t.name === nm);
           if (!found) return "—";
-          return state.statuses[found.key] || "";
+          return prof.statuses[found.key] || "";
         });
         const extras = tasks.filter(t => t.isExtra);
         const extraCols = Array.from({ length: 7 }, (_, i) => {
           if (i >= extras.length) return "—";
-          return state.statuses[extras[i].key] || "";
+          return prof.statuses[extras[i].key] || "";
         });
         return [...fixedCols, ...extraCols];
       });
       const addedMeta = decDays.map(d => {
-        const extras = getTasksForDay(d).filter(t => t.isExtra);
+        const extras = getTasksForDay(d, pid).filter(t => t.isExtra);
         return [extras.length, extras.map(x => x.name).join(", ")];
       });
       const wellnessRows = decDays.map(d => {
-        const w = state.wellness[d.iso] || {};
+        const w = prof.wellness[d.iso] || {};
         return [w.sleep || "", w.energy || "", w.mood || "", w.notes || ""];
       });
-      const trades = state.trades.map(t => [t.date, t.focus, t.hours || "", t.pair || "", t.dir || "", t.pnl || 0, t.outcome || "", t.rule || "", t.note || ""]);
+      const trades = prof.trades.map(t => [t.date, t.focus, t.hours || "", t.pair || "", t.dir || "", t.pnl || 0, t.outcome || "", t.rule || "", t.note || ""]);
       const reviews = [1, 2, 3, 4].map(w => {
-        const rv = state.reviews[`2026-12::${w}`] || state.reviews[w] || {};
+        const rv = prof.reviews[`2026-12::${w}`] || prof.reviews[w] || {};
         return [rv.wins || "", rv.obstacles || "", rv.lessons || "", rv.priorities || "", rv.rating || ""];
       });
 
-      const appState = {
-        templateVersion: state.templateVersion || TEMPLATE_VERSION,
-        baseTemplate: state.baseTemplate,
-        recurringRules: state.recurringRules || [],
-        extraTasks: state.extraTasks || {},
-        statuses: state.statuses || {},
-        skipReasons: state.skipReasons || {},
-        wellness: state.wellness || {},
-        reviews: state.reviews || {},
-        deadlines: state.deadlines || []
-      };
-      const payloadStr = JSON.stringify({ habitGrid, addedMeta, wellnessRows, trades, reviews, appState });
+      const payloadStr = JSON.stringify({
+        profileId: pid,
+        habitGrid,
+        addedMeta,
+        wellnessRows,
+        trades,
+        reviews,
+        profileState: prof
+      });
       const stEl = document.getElementById("syncStatusText");
       try {
         await fetch(state.syncUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: payloadStr });
-        if (stEl) stEl.textContent = "ارسال به Google Sheets انجام شد • " + new Date().toLocaleTimeString();
-        if (!silent) showToast("اطلاعات به Google Sheets ارسال شد");
+        if (stEl) stEl.textContent = `ارسال پروفایل ${meta.name} انجام شد • ` + new Date().toLocaleTimeString();
+        if (!silent) showToast(`اطلاعات ${meta.name} به Google Sheets ارسال شد`);
       } catch (err) {
         if (!silent) showToast("خطا در ارسال به Google Sheets");
+      }
+    }
+
+    function applySheetProfileData(pid, sheetPkg, syncedProfState) {
+      const meta = PROFILES_META[pid];
+      const prof = curProfile(pid);
+      if (syncedProfState && typeof syncedProfState === "object") {
+        if (syncedProfState.baseTemplate) prof.baseTemplate = syncedProfState.baseTemplate;
+        if (Array.isArray(syncedProfState.recurringRules)) prof.recurringRules = syncedProfState.recurringRules;
+        if (syncedProfState.extraTasks && typeof syncedProfState.extraTasks === "object") prof.extraTasks = syncedProfState.extraTasks;
+        if (syncedProfState.statuses && typeof syncedProfState.statuses === "object") prof.statuses = { ...prof.statuses, ...syncedProfState.statuses };
+        if (syncedProfState.skipReasons && typeof syncedProfState.skipReasons === "object") prof.skipReasons = { ...prof.skipReasons, ...syncedProfState.skipReasons };
+        if (syncedProfState.wellness && typeof syncedProfState.wellness === "object") prof.wellness = { ...prof.wellness, ...syncedProfState.wellness };
+        if (syncedProfState.reviews && typeof syncedProfState.reviews === "object") prof.reviews = { ...prof.reviews, ...syncedProfState.reviews };
+        if (Array.isArray(syncedProfState.deadlines) && syncedProfState.deadlines.length) prof.deadlines = syncedProfState.deadlines;
+        if (Array.isArray(syncedProfState.trades) && syncedProfState.trades.length) prof.trades = syncedProfState.trades;
+      }
+      if (sheetPkg) {
+        (sheetPkg.habitData || []).forEach(row => {
+          if (!row.iso) return;
+          meta.fixedTasks.forEach(([cat, nm], idx) => {
+            const v = row.tasks[idx];
+            if (v === "Done" || v === "Partial" || v === "Skip") {
+              prof.statuses[`${row.iso}::${cat}::${nm}`] = v;
+            }
+          });
+          if (row.sleep || row.energy || row.mood || row.notes) {
+            prof.wellness[row.iso] = { sleep: row.sleep, energy: row.energy, mood: row.mood, notes: row.notes };
+          }
+        });
+        if (Array.isArray(sheetPkg.trades) && sheetPkg.trades.length) prof.trades = sheetPkg.trades;
+        if (sheetPkg.reviews) {
+          Object.keys(sheetPkg.reviews).forEach(w => { prof.reviews[`2026-12::${w}`] = sheetPkg.reviews[w]; });
+        }
       }
     }
 
@@ -1382,37 +1608,13 @@
       try {
         const json = await callJsonp(state.syncUrl + (state.syncUrl.includes("?") ? "&" : "?") + "action=pull");
         if (json && json.status === "ok") {
-          if (json.appState && typeof json.appState === "object") {
-            const a = json.appState;
-            if (a.baseTemplate) state.baseTemplate = a.baseTemplate;
-            if (Array.isArray(a.recurringRules)) state.recurringRules = a.recurringRules;
-            if (a.extraTasks && typeof a.extraTasks === "object") state.extraTasks = a.extraTasks;
-            if (a.statuses && typeof a.statuses === "object") state.statuses = { ...state.statuses, ...a.statuses };
-            if (a.skipReasons && typeof a.skipReasons === "object") state.skipReasons = { ...state.skipReasons, ...a.skipReasons };
-            if (a.wellness && typeof a.wellness === "object") state.wellness = { ...state.wellness, ...a.wellness };
-            if (a.reviews && typeof a.reviews === "object") state.reviews = { ...state.reviews, ...a.reviews };
-            if (Array.isArray(a.deadlines) && a.deadlines.length) state.deadlines = a.deadlines;
-          }
-          (json.habitData || []).forEach(row => {
-            if (!row.iso) return;
-            FIXED_47_TASKS.forEach(([cat, nm], idx) => {
-              const v = row.tasks[idx];
-              if (v === "Done" || v === "Partial" || v === "Skip") {
-                state.statuses[`${row.iso}::${cat}::${nm}`] = v;
-              }
-            });
-            if (row.sleep || row.energy || row.mood || row.notes) {
-              state.wellness[row.iso] = { sleep: row.sleep, energy: row.energy, mood: row.mood, notes: row.notes };
-            }
-          });
-          if (Array.isArray(json.trades) && json.trades.length) state.trades = json.trades;
-          if (json.reviews) {
-            Object.keys(json.reviews).forEach(w => { state.reviews[`2026-12::${w}`] = json.reviews[w]; });
-          }
+          const syncedProfiles = (json.appSyncState && json.appSyncState.profiles) ? json.appSyncState.profiles : {};
+          applySheetProfileData("pouriya", json.pouriya || (json.habitData ? json : null), syncedProfiles.pouriya);
+          applySheetProfileData("fatereh", json.fatereh || null, syncedProfiles.fatereh);
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
           switchTab(state.activeTab || "today");
-          if (stEl) stEl.textContent = "دریافت کامل از Google Sheets انجام شد • " + new Date().toLocaleTimeString();
-          showToast("همه برنامه‌ها و تیک‌ها از Google Sheets دریافت شد");
+          if (stEl) stEl.textContent = "دریافت کامل پوریا و فاطره انجام شد • " + new Date().toLocaleTimeString();
+          showToast("اطلاعات پوریا و فاطره از Google Sheets دریافت شد");
         } else {
           showToast("خطا در دریافت از Google Sheets");
         }
@@ -1436,6 +1638,24 @@
     }, { passive: true });
 
     document.addEventListener("click", (e) => {
+      const profBtn = e.target.closest("[data-profile]");
+      if (profBtn) {
+        state.activeProfile = profBtn.dataset.profile;
+        saveState();
+        updateMonthHeader();
+        switchTab(state.activeTab || "today");
+        showToast("پروفایل فعال: " + (PROFILES_META[state.activeProfile] || PROFILES_META.pouriya).name);
+        return;
+      }
+
+      if (e.target.closest("#btnQuickSwitchPartner")) {
+        state.activeProfile = state.activeProfile === "pouriya" ? "fatereh" : "pouriya";
+        saveState();
+        updateMonthHeader();
+        switchTab(state.activeTab || "today");
+        return;
+      }
+
       const tabBtn = e.target.closest("[data-tab]");
       if (tabBtn) { switchTab(tabBtn.dataset.tab); return; }
 
@@ -1446,16 +1666,16 @@
       if (stBtn) {
         const k = stBtn.dataset.statusKey;
         const v = stBtn.dataset.statusVal;
-        if (state.statuses[k] === v) {
-          delete state.statuses[k];
-          delete state.skipReasons[k];
+        if (curProfile().statuses[k] === v) {
+          delete curProfile().statuses[k];
+          delete curProfile().skipReasons[k];
         } else {
-          state.statuses[k] = v;
+          curProfile().statuses[k] = v;
           if (v === "Skip") {
             document.getElementById("skipTargetKey").value = k;
             document.getElementById("skipModal").classList.remove("hidden");
           } else {
-            delete state.skipReasons[k];
+            delete curProfile().skipReasons[k];
           }
         }
         saveState(); renderToday(); return;
@@ -1464,7 +1684,7 @@
       const skBtn = e.target.closest("[data-skip-reason]");
       if (skBtn) {
         const k = document.getElementById("skipTargetKey").value;
-        state.skipReasons[k] = skBtn.dataset.skipReason;
+        curProfile().skipReasons[k] = skBtn.dataset.skipReason;
         document.getElementById("skipModal").classList.add("hidden");
         saveState(); renderToday(); return;
       }
@@ -1474,15 +1694,15 @@
         const cat = batchBtn.dataset.batchCat;
         const days = getMonthDays(state.currentMonth);
         const dayObj = days.find(d => d.iso === state.selectedDate) || days[0];
-        getTasksForDay(dayObj).filter(t => t.cat === cat).forEach(t => { state.statuses[t.key] = "Done"; });
+        getTasksForDay(dayObj).filter(t => t.cat === cat).forEach(t => { curProfile().statuses[t.key] = "Done"; });
         saveState(); renderToday(); showToast(`کل بخش ${cat} تیک خورد`); return;
       }
 
       const delEx = e.target.closest("[data-del-extra]");
       if (delEx) {
         const id = delEx.dataset.delExtra;
-        state.extraTasks[state.selectedDate] = (state.extraTasks[state.selectedDate] || []).filter(x => x.id !== id);
-        delete state.statuses[`${state.selectedDate}::extra::${id}`];
+        curProfile().extraTasks[state.selectedDate] = (curProfile().extraTasks[state.selectedDate] || []).filter(x => x.id !== id);
+        delete curProfile().statuses[`${state.selectedDate}::extra::${id}`];
         saveState(); renderToday(); return;
       }
 
@@ -1494,7 +1714,7 @@
 
       const editRuleBtn = e.target.closest("[data-edit-rule]");
       if (editRuleBtn) {
-        const rule = state.recurringRules.find(r => r.id === editRuleBtn.dataset.editRule);
+        const rule = curProfile().recurringRules.find(r => r.id === editRuleBtn.dataset.editRule);
         if (!rule) return;
         document.getElementById("ruleModalTitle").textContent = "ویرایش فعالیت تکرارشونده";
         document.getElementById("ruleEditId").value = rule.id;
@@ -1509,7 +1729,7 @@
 
       const delRuleBtn = e.target.closest("[data-del-rule]");
       if (delRuleBtn) {
-        state.recurringRules = state.recurringRules.filter(r => r.id !== delRuleBtn.dataset.delRule);
+        curProfile().recurringRules = curProfile().recurringRules.filter(r => r.id !== delRuleBtn.dataset.delRule);
         saveState(); renderWeekly(); showToast("برنامه حذف شد"); return;
       }
 
@@ -1525,7 +1745,7 @@
 
       const delTr = e.target.closest("[data-del-trade]");
       if (delTr) {
-        state.trades = state.trades.filter(x => x.id !== delTr.dataset.delTrade);
+        curProfile().trades = curProfile().trades.filter(x => x.id !== delTr.dataset.delTrade);
         saveState(); renderJournal();
       }
     });
@@ -1583,9 +1803,9 @@
         days
       };
       if (editId) {
-        state.recurringRules = state.recurringRules.map(r => r.id === editId ? obj : r);
+        curProfile().recurringRules = curProfile().recurringRules.map(r => r.id === editId ? obj : r);
       } else {
-        state.recurringRules.push(obj);
+        curProfile().recurringRules.push(obj);
       }
       document.getElementById("ruleModal").classList.add("hidden");
       saveState(); renderWeekly(); showToast("برنامه هفتگی ذخیره شد");
@@ -1598,7 +1818,7 @@
       const oldN = document.getElementById("editTplOldName").value;
       const newN = document.getElementById("editTplNewName").value.trim();
       if (!newN) return;
-      state.baseTemplate[wd][cat] = (state.baseTemplate[wd][cat] || []).map(x => x === oldN ? newN : x);
+      curProfile().baseTemplate[wd][cat] = (curProfile().baseTemplate[wd][cat] || []).map(x => x === oldN ? newN : x);
       document.getElementById("editTplModal").classList.add("hidden");
       saveState(); renderWeekly(); showToast("فعالیت ویرایش شد");
     });
@@ -1606,7 +1826,7 @@
       const wd = Number(document.getElementById("editTplWeekday").value);
       const cat = document.getElementById("editTplCat").value;
       const oldN = document.getElementById("editTplOldName").value;
-      state.baseTemplate[wd][cat] = (state.baseTemplate[wd][cat] || []).filter(x => x !== oldN);
+      curProfile().baseTemplate[wd][cat] = (curProfile().baseTemplate[wd][cat] || []).filter(x => x !== oldN);
       document.getElementById("editTplModal").classList.add("hidden");
       saveState(); renderWeekly(); showToast("فعالیت از این روز حذف شد");
     });
@@ -1619,14 +1839,14 @@
       const name = inp.value.trim();
       if (!name) return;
       const cat = document.getElementById("newTaskCat").value;
-      if (!state.extraTasks[state.selectedDate]) state.extraTasks[state.selectedDate] = [];
-      state.extraTasks[state.selectedDate].push({ id: String(Date.now()), cat, name });
+      if (!curProfile().extraTasks[state.selectedDate]) curProfile().extraTasks[state.selectedDate] = [];
+      curProfile().extraTasks[state.selectedDate].push({ id: String(Date.now()), cat, name });
       inp.value = "";
       saveState(); renderToday(); showToast("کار اضافه شد");
     });
 
     function saveWellness() {
-      state.wellness[state.selectedDate] = {
+      curProfile().wellness[state.selectedDate] = {
         sleep: document.getElementById("sleepInput").value,
         energy: document.getElementById("energyInput").value,
         mood: document.getElementById("moodInput").value,
@@ -1641,7 +1861,7 @@
 
     document.getElementById("tradeForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      state.trades.push({
+      curProfile().trades.push({
         id: String(Date.now()),
         date: document.getElementById("tDate").value,
         focus: document.getElementById("tFocus").value,
@@ -1664,13 +1884,13 @@
       if (e.target.classList.contains("rev-input")) {
         const k = e.target.dataset.revKey;
         const f = e.target.dataset.revField;
-        if (!state.reviews[k]) state.reviews[k] = {};
-        state.reviews[k][f] = e.target.value;
+        if (!curProfile().reviews[k]) curProfile().reviews[k] = {};
+        curProfile().reviews[k][f] = e.target.value;
         saveState();
       }
       if (e.target.classList.contains("dl-date-input")) {
         const idx = Number(e.target.dataset.dlIdx);
-        state.deadlines[idx].date = e.target.value;
+        curProfile().deadlines[idx].date = e.target.value;
         saveState(); renderDashboard();
       }
     });
