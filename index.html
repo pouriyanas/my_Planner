@@ -92,7 +92,7 @@
     <section id="tab-today" class="tab-panel space-y-4">
       <div class="card-surface bg-white rounded-2xl p-3 shadow-sm border border-gray-200">
         <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-semibold text-gray-500">انتخاب روز (یا با کشیدن انگشت به چپ/راست جابه‌جا شوید)</span>
+          <span class="text-xs font-semibold text-gray-500">انتخاب روز</span>
           <span id="selectedDayBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#EAF2EF] text-[#1E3A34]"></span>
         </div>
         <div id="dayStrip" class="flex gap-2 overflow-x-auto no-scrollbar pb-1" dir="ltr"></div>
@@ -322,83 +322,532 @@
       <div id="weeklyCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
     </section>
 
-    <!-- TAB 4: WORK & TRADE JOURNAL -->
+    <!-- TAB 4: COMPLETE TRADING SYSTEM & JOURNAL -->
     <section id="tab-journal" class="tab-panel hidden space-y-4">
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <!-- Top KPI Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
         <div class="card-surface bg-white rounded-2xl p-3 shadow-sm border border-gray-200 text-center">
-          <div class="text-xs opacity-70">ساعات کار</div>
-          <div id="jKpiHours" class="text-xl font-bold mt-1">0.0</div>
+          <div class="text-[11px] opacity-70">تعداد ترید (ماه)</div>
+          <div id="jKpiTrades" class="text-lg font-bold mt-0.5">0</div>
         </div>
         <div class="card-surface bg-white rounded-2xl p-3 shadow-sm border border-gray-200 text-center">
-          <div class="text-xs opacity-70">تعداد ترید</div>
-          <div id="jKpiTrades" class="text-xl font-bold mt-1">0</div>
+          <div class="text-[11px] opacity-70">Win Rate</div>
+          <div id="jKpiWin" class="text-lg font-bold text-[#3D6B5E] mt-0.5">0.0%</div>
         </div>
         <div class="card-surface bg-white rounded-2xl p-3 shadow-sm border border-gray-200 text-center">
-          <div class="text-xs opacity-70">Win Rate</div>
-          <div id="jKpiWin" class="text-xl font-bold text-[#3D6B5E] mt-1">0.0%</div>
+          <div class="text-[11px] opacity-70">Net P&L</div>
+          <div id="jKpiPnl" class="text-lg font-bold mt-0.5" dir="ltr">$0.00</div>
         </div>
         <div class="card-surface bg-white rounded-2xl p-3 shadow-sm border border-gray-200 text-center">
-          <div class="text-xs opacity-70">Net P&L</div>
-          <div id="jKpiPnl" class="text-xl font-bold mt-1" dir="ltr">$0.00</div>
+          <div class="text-[11px] opacity-70">Process Score امروز</div>
+          <div id="jKpiProcess" class="text-lg font-bold text-[#1E3A34] mt-0.5">0 / 100</div>
+        </div>
+        <div class="card-surface bg-white rounded-2xl p-3 shadow-sm border border-gray-200 text-center">
+          <div class="text-[11px] opacity-70">Reward / Penalty امروز</div>
+          <div id="jKpiRP" class="text-lg font-bold text-[#C89B3C] mt-0.5" dir="ltr">0</div>
+        </div>
+        <div class="card-surface bg-white rounded-2xl p-3 shadow-sm border border-gray-200 text-center">
+          <div class="text-[11px] opacity-70">ساعات کار (ماه)</div>
+          <div id="jKpiHours" class="text-lg font-bold mt-0.5">0.0</div>
         </div>
       </div>
 
-      <form id="tradeForm" class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-3">
-        <h3 class="text-sm font-bold">ثبت گزارش کار یا ترید جدید</h3>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <input id="tDate" type="date" class="px-3 py-2 text-xs rounded-xl border border-gray-300" required />
-          <select id="tFocus" class="px-3 py-2 text-xs rounded-xl border border-gray-300 bg-white">
-            <option value="Trade">Trade</option>
-            <option value="Crypto">Crypto</option>
-            <option value="Review">Review</option>
-            <option value="Get Ready">Get Ready</option>
-            <option value="Other">Other</option>
-          </select>
-          <input id="tHours" type="number" step="0.5" min="0" placeholder="ساعت کار" class="px-3 py-2 text-xs rounded-xl border border-gray-300" />
-          <input id="tPair" type="text" placeholder="نماد / جفت‌ارز (BTC/USDT)" class="px-3 py-2 text-xs rounded-xl border border-gray-300" />
-          <select id="tDir" class="px-3 py-2 text-xs rounded-xl border border-gray-300 bg-white">
-            <option value="Long">Long</option>
-            <option value="Short">Short</option>
-            <option value="Spot">Spot</option>
-            <option value="N/A">N/A</option>
-          </select>
-          <input id="tPnl" type="number" step="0.01" placeholder="سود/زیان ($)" class="px-3 py-2 text-xs rounded-xl border border-gray-300" />
-          <select id="tOutcome" class="px-3 py-2 text-xs rounded-xl border border-gray-300 bg-white">
-            <option value="Win">Win</option>
-            <option value="Loss">Loss</option>
-            <option value="Breakeven">Breakeven</option>
-            <option value="No Trade">No Trade</option>
-          </select>
-          <select id="tRule" class="px-3 py-2 text-xs rounded-xl border border-gray-300 bg-white">
-            <option value="Yes">طبق پلن (Yes)</option>
-            <option value="No">خلاف پلن (No)</option>
-          </select>
+      <!-- Trading Day Selector & Sub-Tabs -->
+      <div class="card-surface bg-white rounded-2xl p-3 shadow-sm border border-gray-200 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs">
+            <span class="font-bold">تاریخ ترید و بررسی:</span>
+            <input id="trDayPicker" type="date" class="px-2.5 py-1.5 rounded-xl border border-gray-300 text-xs" />
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+            <span id="trDailyCountBadge" class="px-2.5 py-1 rounded-full bg-[#EAF2EF] text-[#1E3A34]">معامله امروز: 0 / 3</span>
+            <span id="trRulesReadBadge" class="px-2.5 py-1 rounded-full bg-[#FFF3CD] text-[#664D03]">Rules: خوانده نشده</span>
+          </div>
         </div>
-        <div class="flex gap-2">
-          <input id="tNote" type="text" placeholder="توضیحات تحلیل، گزارش کار یا احساسات ترید..." class="flex-1 px-3 py-2 text-xs rounded-xl border border-gray-300" />
-          <button type="submit" class="px-4 py-2 text-xs font-bold rounded-xl bg-[#1E3A34] text-white hover:bg-[#3D6B5E] transition shrink-0">ثبت</button>
-        </div>
-      </form>
-
-      <!-- Trade Breakdown by Pair & Weekday -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 overflow-x-auto">
-          <h3 class="text-xs font-bold mb-2">تحلیل ترید بر اساس نماد (Pair)</h3>
-          <table class="w-full text-xs text-right">
-            <thead><tr class="sub-surface bg-[#EAF2EF] text-[#1E3A34]"><th class="p-2">نماد</th><th class="p-2">تعداد</th><th class="p-2">Win %</th><th class="p-2">P&L</th></tr></thead>
-            <tbody id="tradeByPairBody" class="divide-y divide-gray-200/50"></tbody>
-          </table>
-        </div>
-        <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 overflow-x-auto">
-          <h3 class="text-xs font-bold mb-2">تحلیل ترید بر اساس روز هفته</h3>
-          <table class="w-full text-xs text-right">
-            <thead><tr class="sub-surface bg-[#EAF2EF] text-[#1E3A34]"><th class="p-2">روز</th><th class="p-2">تعداد</th><th class="p-2">Win %</th><th class="p-2">P&L</th></tr></thead>
-            <tbody id="tradeByDayBody" class="divide-y divide-gray-200/50"></tbody>
-          </table>
+        <div class="flex flex-wrap gap-1.5" id="trSubTabs">
+          <button type="button" data-tr-sub="rules" class="tr-sub-btn px-3 py-1.5 text-xs font-bold rounded-xl transition">📜 Rules (۱۸ قانون)</button>
+          <button type="button" data-tr-sub="checklist" class="tr-sub-btn px-3 py-1.5 text-xs font-bold rounded-xl transition">✅ چک‌لیست + Set-Up</button>
+          <button type="button" data-tr-sub="journal" class="tr-sub-btn px-3 py-1.5 text-xs font-bold rounded-xl transition">📓 ژورنال (۱۹ فیلد)</button>
+          <button type="button" data-tr-sub="scoring" class="tr-sub-btn px-3 py-1.5 text-xs font-bold rounded-xl transition">🏆 Reward / Process Score</button>
+          <button type="button" data-tr-sub="analytics" class="tr-sub-btn px-3 py-1.5 text-xs font-bold rounded-xl transition">📊 نمودارها و آخر هفته</button>
         </div>
       </div>
 
-      <div id="tradeList" class="space-y-2.5"></div>
+      <!-- SUB-PANEL 1: RULES (18 Golden Rules + Upgrades) -->
+      <div id="tr-sub-rules" class="tr-sub-panel space-y-3">
+        <!-- Rule Streak + 2-Min Read Timer + High-Risk Banner -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          <div class="card-surface bg-white rounded-2xl p-3 shadow-sm border border-gray-200 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] opacity-70">استریک رعایت قوانین</div>
+              <div id="trRuleStreak" class="text-lg font-bold text-[#1E3A34]">0 روز متوالی</div>
+            </div>
+            <span class="text-2xl">🔥</span>
+          </div>
+          <div class="card-surface bg-white rounded-2xl p-3 shadow-sm border border-gray-200 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] opacity-70">تایمر روخوانی قوانین</div>
+              <div id="trReadTimerDisplay" class="text-lg font-bold font-mono text-[#3D6B5E]" dir="ltr">02:00</div>
+            </div>
+            <div class="flex gap-1">
+              <button id="btnReadTimerToggle" type="button" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-[#1E3A34] text-white">شروع</button>
+              <button id="btnReadTimerReset" type="button" class="px-2 py-1 text-[11px] font-bold rounded-lg bg-gray-100 text-gray-700">↺</button>
+            </div>
+          </div>
+          <div id="trHighRiskBanner" class="card-surface bg-[#FFF3CD] text-[#664D03] rounded-2xl p-3 shadow-sm border border-[#FFE69C] text-[11px]">
+            <div class="font-bold mb-0.5">⚠️ ۳ قانون پُرخطر اخیر:</div>
+            <div id="trHighRiskText" class="opacity-90">هنوز نقضی ثبت نشده است.</div>
+          </div>
+        </div>
+
+        <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-gray-200/50">
+            <div>
+              <h3 class="text-sm font-bold">قوانین طلایی ترید (Rules) — دسته‌بندی‌شده</h3>
+              <p class="text-[11px] opacity-70">برای هر قانون می‌توانید Done، نقض شد + علت نقض را ثبت کنید.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button id="btnAddCustomRule" type="button" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-[#EAF2EF] text-[#1E3A34] hover:bg-[#d8eae3] transition">+ قانون شخصی</button>
+              <button id="btnRulesAllDone" type="button" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-[#1E3A34] text-white hover:bg-[#3D6B5E] transition">✓ کل قوانین خوانده شد</button>
+            </div>
+          </div>
+
+          <!-- Inline Add Custom Rule Form (toggled) -->
+          <div id="trCustomRuleForm" class="hidden p-3 rounded-xl bg-[#FAF8F5] border border-gray-200 flex flex-wrap items-center gap-2 text-xs">
+            <input id="trNewRuleText" type="text" placeholder="متن قانون جدید..." class="flex-1 min-w-[180px] px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white" />
+            <select id="trNewRuleCat" class="px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white">
+              <option value="ذهنی">ذهنی</option>
+              <option value="ریسک">ریسک</option>
+              <option value="اجرا">اجرا</option>
+            </select>
+            <button id="btnSaveCustomRule" type="button" class="px-3 py-1.5 font-bold rounded-lg bg-[#1E3A34] text-white">ذخیره</button>
+          </div>
+
+          <div id="trRulesList" class="space-y-3"></div>
+        </div>
+
+        <!-- Daily Affirmations Box -->
+        <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">جملات تاکیدی قبل از بازار (Affirmations)</h3>
+            <span id="trAffirmBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">متصل به امتیاز قبل بازار</span>
+          </div>
+          <textarea id="trAffirmInput" rows="2" placeholder="مثلاً: من فقط ستاپ‌های کامل را معامله می‌کنم، ضرر هزینه طبیعی کار است و صبوری پاداش دارد..." class="w-full px-3 py-2 text-xs rounded-xl border border-gray-300 bg-[#FAF8F5]"></textarea>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL 2: CHECKLIST (16) + SET-UP (5) + SECONDARY (8) + UPGRADES -->
+      <div id="tr-sub-checklist" class="tr-sub-panel hidden space-y-3">
+        <!-- Smart Banners: 2-Loss Lock + Live Session + 30-Min Rest Timer -->
+        <div id="trTwoLossBanner" class="hidden rounded-2xl p-3 bg-[#F8D7DA] border border-[#F5C2C7] text-[#842029] text-xs font-bold flex items-center justify-between">
+          <span>🛑 قانون ۲ ضرر متوالی فعال شد (Call It A Day)! امروز معامله جدیدی مجاز نیست.</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          <div class="card-surface bg-white rounded-2xl p-3 shadow-sm border border-gray-200 flex items-center justify-between text-xs">
+            <div>
+              <div class="text-[10px] opacity-70">وضعیت سشن بازار (UTC)</div>
+              <div id="trSessionBadge" class="font-bold text-[#1E3A34] mt-0.5">در حال بررسی...</div>
+            </div>
+            <span class="text-xl">🌍</span>
+          </div>
+          <div class="card-surface bg-white rounded-2xl p-3 shadow-sm border border-gray-200 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <div class="text-[10px] opacity-70">تایمر ۳۰ دقیقه استراحت (قانون ۵)</div>
+              <div id="trRestTimerDisplay" class="font-bold font-mono text-base text-[#C89B3C]" dir="ltr">30:00</div>
+            </div>
+            <div class="flex gap-1">
+              <button id="btnRestTimerToggle" type="button" class="px-2 py-1 text-[11px] font-bold rounded-lg bg-[#C89B3C] text-[#1E3A34]">شروع</button>
+              <button id="btnRestTimerReset" type="button" class="px-2 py-1 text-[11px] font-bold rounded-lg bg-gray-100 text-gray-700">↺</button>
+            </div>
+          </div>
+          <div class="card-surface bg-white rounded-2xl p-3 shadow-sm border border-gray-200 flex items-center justify-between text-xs">
+            <div>
+              <div class="text-[10px] opacity-70">قدرت ستاپ انتخاب‌شده</div>
+              <div id="trSetupGradeBadge" class="font-bold text-base text-[#3C2A63]">No Setup</div>
+            </div>
+            <span class="text-xl">⭐</span>
+          </div>
+        </div>
+
+        <!-- Position Size Calculator & Auto R:R Validator -->
+        <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">ماشین‌حساب حجم معامله و اعتبارسنجی R:R</h3>
+            <span id="calcRRWarning" class="hidden text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F8D7DA] text-[#842029]">⚠️ R:R کمتر از 1:1.5 است — وارد نشوید!</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+            <div><label class="block text-[10px] opacity-70 mb-0.5">بالانس حساب ($)</label><input id="calcBalance" type="number" step="any" placeholder="1000" class="calc-inp w-full px-2.5 py-1.5 rounded-xl border border-gray-300" /></div>
+            <div><label class="block text-[10px] opacity-70 mb-0.5">ریسک مجاز (%)</label><input id="calcRiskPct" type="number" step="0.1" value="1" class="calc-inp w-full px-2.5 py-1.5 rounded-xl border border-gray-300" /></div>
+            <div><label class="block text-[10px] opacity-70 mb-0.5">قیمت ورود (Entry)</label><input id="calcEntry" type="number" step="any" placeholder="Entry" class="calc-inp w-full px-2.5 py-1.5 rounded-xl border border-gray-300" /></div>
+            <div><label class="block text-[10px] opacity-70 mb-0.5">حد ضرر (SL)</label><input id="calcSL" type="number" step="any" placeholder="SL" class="calc-inp w-full px-2.5 py-1.5 rounded-xl border border-gray-300" /></div>
+            <div><label class="block text-[10px] opacity-70 mb-0.5">حد سود (TP)</label><input id="calcTP" type="number" step="any" placeholder="TP" class="calc-inp w-full px-2.5 py-1.5 rounded-xl border border-gray-300" /></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+            <div class="flex flex-wrap gap-2" dir="ltr">
+              <span class="px-2.5 py-1 rounded-lg bg-[#EAF2EF] text-[#1E3A34] font-bold">Risk $: <span id="calcOutRisk">$0.00</span></span>
+              <span class="px-2.5 py-1 rounded-lg bg-[#E8E2F4] text-[#3C2A63] font-bold">Size: <span id="calcOutSize">0</span></span>
+              <span id="calcOutRRWrap" class="px-2.5 py-1 rounded-lg bg-[#FFF3CD] text-[#664D03] font-bold">R:R: <span id="calcOutRR">-</span></span>
+            </div>
+            <button id="btnCopySlotToJournal" type="button" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-[#1E3A34] text-white hover:bg-[#3D6B5E] transition">ثبت معامله از این اسلات ←</button>
+          </div>
+        </div>
+
+        <div class="card-surface bg-white rounded-2xl p-3 shadow-sm border border-gray-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+            <span>اسلات معامله امروز:</span>
+            <button type="button" data-tr-slot="1" class="tr-slot-btn px-3 py-1 rounded-lg border transition">معامله ۱</button>
+            <button type="button" data-tr-slot="2" class="tr-slot-btn px-3 py-1 rounded-lg border transition">معامله ۲</button>
+            <button type="button" data-tr-slot="3" class="tr-slot-btn px-3 py-1 rounded-lg border transition">معامله ۳</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button id="btnCheckAllSlot" type="button" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-[#EAF2EF] text-[#1E3A34]">تیک همه</button>
+            <button id="btnNoTradeReward15" type="button" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-[#D1E7DD] text-[#0F5132]">ستاپ ناقص بود / وارد نشدم (+15)</button>
+            <button id="btnNoTradeReward10" type="button" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-[#FFF3CD] text-[#664D03]">ستاپ نبود (+10)</button>
+            <button id="btnResetSlot" type="button" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-gray-100 text-gray-700">پاک کردن</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <!-- Checklist (16 items) -->
+          <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold">چک‌لیست قبل از ورود (۱۶ مورد)</h3>
+              <span id="trChkProgress" class="text-[11px] font-bold px-2 py-0.5 rounded bg-[#EAF2EF] text-[#1E3A34]">0 / 16</span>
+            </div>
+            <div id="trChecklistItems" class="space-y-1.5 text-xs"></div>
+          </div>
+
+          <div class="space-y-3">
+            <!-- Set-Up (5 items) -->
+            <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold">شروط اصلی ستاپ (Set-Up)</h3>
+                <span id="trSetupProgress" class="text-[11px] font-bold px-2 py-0.5 rounded bg-[#E8E2F4] text-[#3C2A63]">0 / 5</span>
+              </div>
+              <div id="trSetupItems" class="space-y-1.5 text-xs"></div>
+            </div>
+
+            <!-- Secondary (8 items) -->
+            <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold">شروط تاییدی (Secondary)</h3>
+                <span id="trSecProgress" class="text-[11px] font-bold px-2 py-0.5 rounded bg-[#FFF3CD] text-[#664D03]">0 / 8</span>
+              </div>
+              <div id="trSecondaryItems" class="space-y-1.5 text-xs"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rejected Checklists History (No Trade) -->
+        <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-2">
+          <h3 class="text-xs font-bold">تاریخچه چک‌لیست‌های ردشده (No Trade)</h3>
+          <div id="trNoTradeHistory" class="space-y-1.5 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL 3: 19-FIELD TRADE JOURNAL -->
+      <div id="tr-sub-journal" class="tr-sub-panel hidden space-y-3">
+        <!-- Live Balance & Export Strip -->
+        <div class="card-surface bg-white rounded-2xl p-3 shadow-sm border border-gray-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-[11px] font-bold">سرمایه اولیه ($):</label>
+            <input id="trStartBalInput" type="number" step="any" min="0" placeholder="1000" class="tr-setting-inp w-24 px-2 py-1 rounded-lg border border-gray-300 font-bold" />
+            <span class="px-2.5 py-1 rounded-full bg-[#EAF2EF] text-[#1E3A34] font-bold">بالانس لحظه‌ای: <span id="trLiveBalance" dir="ltr">$0.00</span></span>
+            <span id="trRiskAlertBadge" class="hidden px-2 py-0.5 rounded-full bg-[#F8D7DA] text-[#842029] text-[10px] font-bold">⚠️ ریسک بالاتر از پلن</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btnExportTradeExcel" type="button" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-[#D1E7DD] text-[#0F5132]">خروجی اکسل ژورنال</button>
+            <button id="btnExportTradePdf" type="button" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-[#E8E2F4] text-[#3C2A63]">کارنامه چاپی / PDF</button>
+          </div>
+        </div>
+
+        <form id="tradeForm" class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="tradeFormTitle" class="text-sm font-bold">ثبت معامله جدید (۱۹ فیلد کامل + MAE/MFE و خطا)</h3>
+            <div class="flex items-center gap-2">
+              <button id="btnCancelEditTrade" type="button" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-gray-200 text-gray-700">لغو ویرایش</button>
+              <span id="trWarnLimit" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#F8D7DA] text-[#842029]">⚠️ هشدار: بیش از ۳ معامله در روز!</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 text-xs">
+            <div><label class="block text-[10px] opacity-70 mb-0.5">1. Trade No. & Date</label><input id="tDate" type="date" class="w-full px-2.5 py-1.5 rounded-xl border border-gray-300" required /></div>
+            <div><label class="block text-[10px] opacity-70 mb-0.5">2. Pair (نماد)</label><input id="tPair" type="text" placeholder="BTC/USDT / XAUUSD" class="w-full px-2.5 py-1.5 rounded-xl border border-gray-300" /></div>
+            <div><label class="block text-[10px] opacity-70 mb-0.5">3. Buy / Sell</label><select id="tDir" class="tr-rr-calc w-full px-2.5 py-1.5 rounded-xl border border-gray-300 bg-white"><option value="Buy (Long)">Buy (Long)</option><option value="Sell (Short)">Sell (Short)</option><option value="Spot">Spot</option></select></div>
+            <div><label class="block text-[10px] opacity-70 mb-0.5">Focus (نوع گزارش)</label><select id="tFocus" class="w-full px-2.5 py-1.5 rounded-xl border border-gray-300 bg-white"><option value="Trade">Trade</option><option value="Review">Review</option><option value="Learn Investment">Learn Investment</option><option value="Get Ready">Get Ready</option></select></div>
+
+            <div><label class="block text-[10px] opacity-70 mb-0.5">4. Entry Time</label><input id="tEntryTime" type="time" class="w-full px-2.5 py-1.5 rounded-xl border border-gray-300" /></div>
+            <div><label class="block text-[10px] opacity-70 mb-0.5">5. Entry Price</label><input id="tEntryPrice" type="number" step="any" placeholder="Entry" class="tr-rr-calc w-full px-2.5 py-1.5 rounded-xl border border-gray-300" /></div>
+            <div><label class="block text-[10px] opacity-70 mb-0.5">6. SL (Stop Loss)</label><input id="tSL" type="number" step="any" placeholder="SL" class="tr-rr-calc w-full px-2.5 py-1.5 rounded-xl border border-gray-300" /></div>
+            <div><label class="block text-[10px] opacity-70 mb-0.5">7. TP (Take Profit)</label><input id="tTP" type="number" step="any" placeholder="TP" class="tr-rr-calc w-full px-2.5 py-1.5 rounded-xl border border-gray-300" /></div>
+
+            <div><label class="block text-[10px] opacity-70 mb-0.5">8. Size (حجم)</label><input id="tSize" type="text" placeholder="مثلاً 0.5 lot" class="tr-rr-calc w-full px-2.5 py-1.5 rounded-xl border border-gray-300" /></div>
+            <div><label class="block text-[10px] opacity-70 mb-0.5">9. Planned R:R (خودکار)</label><input id="tPlannedRR" type="text" placeholder="محاسبه خودکار" class="w-full px-2.5 py-1.5 rounded-xl border border-gray-300 bg-[#FAF8F5]" /></div>
+            <div><label class="block text-[10px] opacity-70 mb-0.5">10. Exit Time</label><input id="tExitTime" type="time" class="w-full px-2.5 py-1.5 rounded-xl border border-gray-300" /></div>
+            <div><label class="block text-[10px] opacity-70 mb-0.5">11. Exit Price (خالی = باز)</label><input id="tExitPrice" type="number" step="any" placeholder="Exit" class="tr-rr-calc w-full px-2.5 py-1.5 rounded-xl border border-gray-300" /></div>
+
+            <div><label class="block text-[10px] opacity-70 mb-0.5">12. Exit Reason</label><select id="tExitReason" class="w-full px-2.5 py-1.5 rounded-xl border border-gray-300 bg-white"><option value="">— باز / نامشخص</option><option value="TP">TP</option><option value="SL">SL</option><option value="Self">Self (دستی)</option><option value="Breakeven">Breakeven</option></select></div>
+            <div><label class="block text-[10px] opacity-70 mb-0.5">13. Realized R:R (خودکار)</label><input id="tRealizedRR" type="text" placeholder="محاسبه خودکار" class="w-full px-2.5 py-1.5 rounded-xl border border-gray-300 bg-[#FAF8F5]" /></div>
+            <div><label class="block text-[10px] opacity-70 mb-0.5">14. Status</label><select id="tOutcome" class="w-full px-2.5 py-1.5 rounded-xl border border-gray-300 bg-white"><option value="Open">Open (باز)</option><option value="Win">Win</option><option value="Loss">Loss</option><option value="Breakeven">Breakeven</option><option value="No Trade">No Trade</option></select></div>
+            <div><label class="block text-[10px] opacity-70 mb-0.5">15. Amount of P/L ($)</label><input id="tPnl" type="number" step="0.01" placeholder="مثلاً +120 یا -50" class="tr-rr-calc w-full px-2.5 py-1.5 rounded-xl border border-gray-300" /></div>
+
+            <div><label class="block text-[10px] opacity-70 mb-0.5">16. Balance Change % (خودکار)</label><input id="tBalChange" type="text" placeholder="خودکار از بالانس" class="w-full px-2.5 py-1.5 rounded-xl border border-gray-300 bg-[#FAF8F5]" /></div>
+            <div><label class="block text-[10px] opacity-70 mb-0.5">MAE (بیشترین ضرر شناور $)</label><input id="tMAE" type="number" step="any" placeholder="مثلاً -20" class="w-full px-2.5 py-1.5 rounded-xl border border-gray-300" /></div>
+            <div><label class="block text-[10px] opacity-70 mb-0.5">MFE (بیشترین سود شناور $)</label><input id="tMFE" type="number" step="any" placeholder="مثلاً +95" class="w-full px-2.5 py-1.5 rounded-xl border border-gray-300" /></div>
+            <div><label class="block text-[10px] opacity-70 mb-0.5">18. Discipline Rating (1-10)</label><input id="tDiscipline" type="number" min="1" max="10" placeholder="1-10" class="w-full px-2.5 py-1.5 rounded-xl border border-gray-300" /></div>
+
+            <div><label class="block text-[10px] opacity-70 mb-0.5">19. Strategy (استراتژی)</label><input id="tStrategy" type="text" placeholder="Ichi / Kumo / 17H" class="w-full px-2.5 py-1.5 rounded-xl border border-gray-300" /></div>
+            <div><label class="block text-[10px] opacity-70 mb-0.5">گرید ستاپ / Secondary</label><select id="tSetupGrade" class="w-full px-2.5 py-1.5 rounded-xl border border-gray-300 bg-white"><option value="No Setup">No Setup</option><option value="B">B (متوسط)</option><option value="A">A (کامل)</option><option value="A+">A+ (فوق‌العاده)</option></select></div>
+            <div><label class="block text-[10px] opacity-70 mb-0.5">برچسب خطا (Mistake Tag)</label><select id="tMistakeTag" class="w-full px-2.5 py-1.5 rounded-xl border border-gray-300 bg-white"><option value="">بدون اشتباه</option><option value="ورود بدون ستاپ">ورود بدون ستاپ</option><option value="Revenge Trade">Revenge Trade</option><option value="جابه‌جایی SL">جابه‌جایی SL</option><option value="افزایش ریسک">افزایش ریسک</option><option value="خروج زودهنگام احساسی">خروج زودهنگام احساسی</option><option value="معامله بیش از ۳ تا">معامله بیش از ۳ تا</option><option value="نداشتن چک‌لیست">نداشتن چک‌لیست</option></select></div>
+            <div><label class="block text-[10px] opacity-70 mb-0.5">تطابق با پلن</label><select id="tRule" class="w-full px-2.5 py-1.5 rounded-xl border border-gray-300 bg-white"><option value="Yes">طبق پلن (Yes)</option><option value="No">خلاف پلن (No)</option></select></div>
+
+            <div class="col-span-2 sm:col-span-3 lg:col-span-4 space-y-1">
+              <label class="block text-[10px] opacity-70">17. Feeling (احساس) — انتخاب سریع با یک کلیک:</label>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <input id="tFeeling" type="text" placeholder="انتخاب یا تایپ..." class="w-40 px-2.5 py-1 rounded-xl border border-gray-300" />
+                <button type="button" data-feel-tag="آرام" class="feel-tag-btn px-2 py-1 text-[10px] font-bold rounded-lg bg-[#EAF2EF] text-[#1E3A34] border border-[#3D6B5E]/30">آرام</button>
+                <button type="button" data-feel-tag="عجله" class="feel-tag-btn px-2 py-1 text-[10px] font-bold rounded-lg bg-[#FFF3CD] text-[#664D03]">عجله</button>
+                <button type="button" data-feel-tag="انتقام" class="feel-tag-btn px-2 py-1 text-[10px] font-bold rounded-lg bg-[#F8D7DA] text-[#842029]">انتقام</button>
+                <button type="button" data-feel-tag="ترس" class="feel-tag-btn px-2 py-1 text-[10px] font-bold rounded-lg bg-[#E8E2F4] text-[#3C2A63]">ترس</button>
+                <button type="button" data-feel-tag="طمع" class="feel-tag-btn px-2 py-1 text-[10px] font-bold rounded-lg bg-[#FFE5D0] text-[#984C0C]">طمع</button>
+                <button type="button" data-feel-tag="اعتمادبه‌نفس کاذب" class="feel-tag-btn px-2 py-1 text-[10px] font-bold rounded-lg bg-[#F8D7DA] text-[#842029]">اعتمادبه‌نفس کاذب</button>
+              </div>
+            </div>
+
+            <div><label class="block text-[10px] opacity-70 mb-0.5">ساعت کار</label><input id="tHours" type="number" step="0.5" min="0" placeholder="ساعت" class="w-full px-2.5 py-1.5 rounded-xl border border-gray-300" /></div>
+            <div class="col-span-1 sm:col-span-2 lg:col-span-3 flex items-end gap-2">
+              <div class="flex-1"><label class="block text-[10px] opacity-70 mb-0.5">توضیحات / علت ورود و خروج</label><input id="tNote" type="text" placeholder="دلیل ورود، خروج یا اشتباهات..." class="w-full px-2.5 py-1.5 rounded-xl border border-gray-300" /></div>
+              <button id="btnSubmitTrade" type="submit" class="px-4 py-1.5 text-xs font-bold rounded-xl bg-[#1E3A34] text-white hover:bg-[#3D6B5E] transition shrink-0 h-[34px]">ثبت معامله</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Search & Filter Bar -->
+        <div class="card-surface bg-white rounded-2xl p-3 shadow-sm border border-gray-200 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs">
+          <input id="tfPair" type="text" placeholder="فیلتر نماد (Pair)..." class="tr-filter-inp px-2.5 py-1.5 rounded-xl border border-gray-300" />
+          <select id="tfOutcome" class="tr-filter-inp px-2 py-1.5 rounded-xl border border-gray-300 bg-white"><option value="">همه نتایج</option><option value="Open">Open (باز)</option><option value="Win">Win</option><option value="Loss">Loss</option><option value="Breakeven">Breakeven</option></select>
+          <select id="tfExitReason" class="tr-filter-inp px-2 py-1.5 rounded-xl border border-gray-300 bg-white"><option value="">همه Exit Reason</option><option value="TP">TP</option><option value="SL">SL</option><option value="Self">Self</option><option value="Breakeven">Breakeven</option></select>
+          <input id="tfStrategy" type="text" placeholder="فیلتر استراتژی..." class="tr-filter-inp px-2.5 py-1.5 rounded-xl border border-gray-300" />
+          <input id="tfFrom" type="date" class="tr-filter-inp px-2 py-1.5 rounded-xl border border-gray-300" title="از تاریخ" />
+          <input id="tfTo" type="date" class="tr-filter-inp px-2 py-1.5 rounded-xl border border-gray-300" title="تا تاریخ" />
+        </div>
+
+        <!-- Open Trades Section -->
+        <div id="openTradesWrap" class="hidden space-y-2">
+          <div class="text-xs font-bold text-[#664D03] px-2">⏳ معاملات باز (در حال اجرا)</div>
+          <div id="openTradeList" class="space-y-2"></div>
+        </div>
+
+        <div id="tradeList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- SUB-PANEL 4: REWARD, PUNISHMENT & PROCESS SCORE -->
+      <div id="tr-sub-scoring" class="tr-sub-panel hidden space-y-3">
+        <!-- Monthly Goal Strip & Settings Toggle -->
+        <div class="card-surface bg-white rounded-2xl p-3.5 shadow-sm border border-gray-200 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-[#1E3A34]">هدف ماهانه: Process Score ≥ <span id="trTargetProcessLabel">90</span></span>
+              <span id="trMonthlyProcBadge" class="px-2 py-0.5 rounded-full bg-[#EAF2EF] text-[#1E3A34] font-bold">میانگین ماه: 0</span>
+              <span id="trMonthlyRPBadge" class="px-2 py-0.5 rounded-full bg-[#D1E7DD] text-[#0F5132] font-bold" dir="ltr">Net RP ماه: +0</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btnPatientNoTradeDay" type="button" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-[#D1E7DD] text-[#0F5132]">پایان روز بدون ترید (صبور بودم) +10</button>
+              <button id="btnToggleScoringSettings" type="button" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-gray-100 text-gray-700 border border-gray-300">تنظیمات امتیازها و ریسک</button>
+            </div>
+          </div>
+          <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+            <div id="trMonthlyGoalBar" class="h-2 rounded-full bg-[#1E3A34] transition-all" style="width:0%"></div>
+          </div>
+          <div id="trOutcomeExecBadge" class="text-[11px] font-bold px-3 py-1.5 rounded-xl bg-[#FAF8F5] border border-gray-200 inline-block">تحلیل اجرا در برابر سود/زیان: —</div>
+
+          <!-- Customizable Settings Drawer -->
+          <div id="trScoringSettingsDrawer" class="hidden pt-2 border-t border-gray-200/70 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div><label class="block text-[10px] opacity-70">درصد ریسک مجاز (%)</label><input id="setRiskPct" type="number" step="0.1" min="0.1" class="tr-setting-inp w-full px-2 py-1 rounded-lg border border-gray-300" /></div>
+            <div><label class="block text-[10px] opacity-70">سقف ضرر هفتگی (%)</label><input id="setMaxWeeklyLoss" type="number" step="0.5" min="1" class="tr-setting-inp w-full px-2 py-1 rounded-lg border border-gray-300" /></div>
+            <div><label class="block text-[10px] opacity-70">سقف جریمه روزانه (منفی)</label><input id="setMaxPenalty" type="number" step="5" max="-5" class="tr-setting-inp w-full px-2 py-1 rounded-lg border border-gray-300" /></div>
+            <div><label class="block text-[10px] opacity-70">هدف میانگین Process Score</label><input id="setTargetProcess" type="number" min="50" max="100" class="tr-setting-inp w-full px-2 py-1 rounded-lg border border-gray-300" /></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <!-- Reward -->
+          <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-2">
+            <div class="flex items-center justify-between pb-2 border-b border-gray-200/50">
+              <h3 class="text-sm font-bold text-[#0F5132]">پاداش‌ها (Reward)</h3>
+              <span id="trRewardTotalBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#D1E7DD] text-[#0F5132]" dir="ltr">+0</span>
+            </div>
+            <p class="text-[11px] opacity-70">موارد «خودکار» از چک‌لیست، ریسک، زمان ثبت ژورنال (۵ دقیقه) و ستاپ پر می‌شوند.</p>
+            <div id="trRewardList" class="space-y-1.5 text-xs"></div>
+          </div>
+
+          <!-- Punishment -->
+          <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-2">
+            <div class="flex items-center justify-between pb-2 border-b border-gray-200/50">
+              <h3 id="trPenaltyTitleCap" class="text-sm font-bold text-[#842029]">جریمه‌ها (Punishment) — سقف: -40</h3>
+              <span id="trPenaltyTotalBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#F8D7DA] text-[#842029]" dir="ltr">0</span>
+            </div>
+            <!-- Cap Progress Bar -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-[10px] opacity-75"><span>پیشرفت به سمت سقف جریمه</span><span id="trPenaltyCapStatus">امن</span></div>
+              <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                <div id="trPenaltyCapBar" class="h-2 rounded-full bg-[#198754] transition-all" style="width:0%"></div>
+              </div>
+            </div>
+            <div id="trPenaltySuggestBanner" class="hidden text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-[#FFF3CD] text-[#664D03]">⚠️ پیشنهاد سیستم: معامله‌ای بدون Exit Price یا Note ثبت شده — جریمه -20 پیشنهاد می‌شود.</div>
+            <div id="trPenaltyList" class="space-y-1.5 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Process Score (100 points) -->
+        <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-gray-200/50">
+            <div>
+              <h3 class="text-sm font-bold">امتیاز فرآیند روزانه (Process Score — از ۱۰۰)</h3>
+              <p class="text-[11px] opacity-70">سبز: ۹۰+ | زرد: ۷۵ تا ۸۹ | قرمز: زیر ۷۵ (مدیتیشن و جملات تاکیدی خودکار لینک می‌شوند)</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btnAutoFillProcess" type="button" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-[#EAF2EF] text-[#1E3A34]">پر کردن خودکار موارد قابل تشخیص</button>
+              <span id="trProcessTotalBadge" class="text-sm font-bold px-3 py-1 rounded-full bg-[#DC3545] text-white">0 / 100</span>
+            </div>
+          </div>
+          <div id="trProcessGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL 5: ANALYTICS CHARTS & WEEKEND REVIEW -->
+      <div id="tr-sub-analytics" class="tr-sub-panel hidden space-y-4">
+        <!-- Weekend Review Card -->
+        <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-gray-200/50">
+            <div>
+              <h3 class="text-sm font-bold">مرور آخر هفته ترید (آخر هفته‌ها)</h3>
+              <p class="text-[11px] opacity-70">هدف: Rule Break Rate بین 0–5% | Execution Rate و Process Score بالای 90%</p>
+            </div>
+            <select id="trWeekendWeekSel" class="px-2.5 py-1 text-xs font-bold rounded-xl border border-gray-300 bg-white">
+              <option value="1">هفته 1</option>
+              <option value="2">هفته 2</option>
+              <option value="3">هفته 3</option>
+              <option value="4">هفته 4</option>
+              <option value="5">هفته 5</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+            <div class="sub-surface bg-[#EAF2EF] rounded-xl p-2.5"><div class="opacity-70 text-[10px]">امتیاز فرآیند هفته</div><div id="wkTrProcess" class="font-bold text-sm text-[#1E3A34]">0%</div></div>
+            <div class="sub-surface bg-[#D1E7DD] rounded-xl p-2.5"><div class="opacity-70 text-[10px]">مجموع Reward</div><div id="wkTrReward" class="font-bold text-sm text-[#0F5132]" dir="ltr">+0</div></div>
+            <div class="sub-surface bg-[#F8D7DA] rounded-xl p-2.5"><div class="opacity-70 text-[10px]">مجموع Punishment</div><div id="wkTrPenalty" class="font-bold text-sm text-[#842029]" dir="ltr">0</div></div>
+            <div class="sub-surface bg-[#FFF3CD] rounded-xl p-2.5"><div class="opacity-70 text-[10px]">Rule Break Rate</div><div id="wkTrBreakRate" class="font-bold text-sm text-[#664D03]">0%</div></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div><label class="block font-semibold mb-1">آیا ۹۰٪ طبق سیستم عمل شد؟ (توضیحات و مرور قوانین)</label><textarea id="wkTrSysNotes" rows="2" class="wk-tr-input w-full px-3 py-2 rounded-xl border border-gray-300 bg-[#FAF8F5]"></textarea></div>
+            <div><label class="block font-semibold mb-1">نقاط قوت و ضعف هفته</label><textarea id="wkTrStrengthWeak" rows="2" class="wk-tr-input w-full px-3 py-2 rounded-xl border border-gray-300 bg-[#FAF8F5]"></textarea></div>
+          </div>
+        </div>
+
+        <!-- Pro Metrics & Max Weekly Loss 5% Bar -->
+        <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-bold">نوار وضعیت قانون Max Weekly Loss = <span id="wkMaxLossCapLbl">5</span>%</span>
+            <span id="wkMaxLossStatus" class="font-bold px-2.5 py-0.5 rounded-full bg-[#D1E7DD] text-[#0F5132]" dir="ltr">0.0% / 5.0%</span>
+          </div>
+          <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
+            <div id="wkMaxLossBar" class="h-2.5 rounded-full bg-[#198754] transition-all" style="width:0%"></div>
+          </div>
+          <div id="wkMaxLossWarn" class="hidden text-[11px] font-bold px-3 py-1.5 rounded-xl bg-[#F8D7DA] text-[#842029]">🚨 هشدار بحرانی: ضرر هفته جاری به ۴٪ یا بیشتر رسیده است — توقف معامله تا هفته بعد!</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-center text-xs">
+            <div class="sub-surface bg-[#FAF8F5] border border-gray-200 rounded-xl p-2"><div class="opacity-70 text-[10px]">Profit Factor</div><div id="proPF" class="font-bold text-sm" dir="ltr">0.00</div></div>
+            <div class="sub-surface bg-[#FAF8F5] border border-gray-200 rounded-xl p-2"><div class="opacity-70 text-[10px]">Expectancy ($)</div><div id="proExp" class="font-bold text-sm" dir="ltr">$0.00</div></div>
+            <div class="sub-surface bg-[#FAF8F5] border border-gray-200 rounded-xl p-2"><div class="opacity-70 text-[10px]">Avg Win</div><div id="proAvgW" class="font-bold text-sm text-[#0F5132]" dir="ltr">$0</div></div>
+            <div class="sub-surface bg-[#FAF8F5] border border-gray-200 rounded-xl p-2"><div class="opacity-70 text-[10px]">Avg Loss</div><div id="proAvgL" class="font-bold text-sm text-[#842029]" dir="ltr">$0</div></div>
+            <div class="sub-surface bg-[#FAF8F5] border border-gray-200 rounded-xl p-2"><div class="opacity-70 text-[10px]">Largest Win</div><div id="proBigW" class="font-bold text-sm text-[#0F5132]" dir="ltr">$0</div></div>
+            <div class="sub-surface bg-[#FAF8F5] border border-gray-200 rounded-xl p-2"><div class="opacity-70 text-[10px]">Largest Loss</div><div id="proBigL" class="font-bold text-sm text-[#842029]" dir="ltr">$0</div></div>
+            <div class="sub-surface bg-[#FFF3CD] border border-[#C89B3C]/40 rounded-xl p-2"><div class="opacity-70 text-[10px]">Max Drawdown</div><div id="proMaxDD" class="font-bold text-sm text-[#842029]" dir="ltr">0.0%</div></div>
+          </div>
+          <!-- Week-over-Week Comparison -->
+          <div class="pt-2 border-t border-gray-200/70">
+            <div class="text-[11px] font-bold mb-1.5">مقایسه با هفته قبل (Week-over-Week)</div>
+            <div id="wkWoWGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs"></div>
+          </div>
+        </div>
+
+        <!-- 12 Dedicated Trading Analytics Charts + Heatmap -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
+            <h3 class="text-xs font-bold mb-2">نمودار رشد سرمایه / سود تجمعی (Equity Curve $)</h3>
+            <div class="relative h-60"><canvas id="chartTrEquity"></canvas></div>
+          </div>
+          <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
+            <h3 class="text-xs font-bold mb-2">نمودار افت سرمایه (Drawdown % از قله)</h3>
+            <div class="relative h-60"><canvas id="chartTrDrawdown"></canvas></div>
+          </div>
+          <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
+            <h3 class="text-xs font-bold mb-2">روند Process Score روزانه (هدف ۹۰+)</h3>
+            <div class="relative h-60"><canvas id="chartTrProcess"></canvas></div>
+          </div>
+          <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
+            <h3 class="text-xs font-bold mb-2">همبستگی Process Score با سود/زیان (Scatter Plot)</h3>
+            <div class="relative h-60"><canvas id="chartTrScatter"></canvas></div>
+          </div>
+          <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
+            <h3 class="text-xs font-bold mb-2">مقایسه Reward در برابر Punishment روزانه</h3>
+            <div class="relative h-60"><canvas id="chartTrRP"></canvas></div>
+          </div>
+          <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
+            <h3 class="text-xs font-bold mb-2">میانگین فازهای Process Score (قبل / حین / بعد)</h3>
+            <div class="relative h-60"><canvas id="chartTrPhases"></canvas></div>
+          </div>
+          <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
+            <h3 class="text-xs font-bold mb-2">مقایسه Planned R:R در برابر Realized R:R</h3>
+            <div class="relative h-60"><canvas id="chartTrRRCompare"></canvas></div>
+          </div>
+          <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
+            <h3 class="text-xs font-bold mb-2">هزینه دلاری هر اشتباه (Cost of Mistakes $)</h3>
+            <div class="relative h-60"><canvas id="chartTrMistakes"></canvas></div>
+          </div>
+          <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
+            <h3 class="text-xs font-bold mb-2">سوددهی بر اساس گرید ستاپ (A+ / A / B / No Setup)</h3>
+            <div class="relative h-60"><canvas id="chartTrSetupGrade"></canvas></div>
+          </div>
+          <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
+            <h3 class="text-xs font-bold mb-2">نمودار دایره‌ای دلایل خروج (TP / SL / Self / BE)</h3>
+            <div class="relative h-60"><canvas id="chartTrExitReason"></canvas></div>
+          </div>
+          <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
+            <h3 class="text-xs font-bold mb-2">توزیع نتایج معاملات (Win / Loss / Breakeven)</h3>
+            <div class="relative h-60"><canvas id="chartTrOutcome"></canvas></div>
+          </div>
+          <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
+            <h3 class="text-xs font-bold mb-2">سود و زیان بر اساس جفت‌ارز (P&L by Pair)</h3>
+            <div class="relative h-60"><canvas id="chartTrPairPnl"></canvas></div>
+          </div>
+          <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 md:col-span-2">
+            <h3 class="text-xs font-bold mb-2">سود و زیان بر اساس استراتژی و روز هفته</h3>
+            <div class="relative h-60"><canvas id="chartTrStratDay"></canvas></div>
+          </div>
+          <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 md:col-span-2 overflow-x-auto">
+            <h3 class="text-xs font-bold mb-2">ماتریس حرارتی (Heatmap) ساعت ورود و روز هفته (P&L $)</h3>
+            <div id="trHeatmapGrid" class="min-w-[540px]"></div>
+          </div>
+        </div>
+
+        <!-- Trade Breakdown Tables -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 overflow-x-auto">
+            <h3 class="text-xs font-bold mb-2">تحلیل ترید بر اساس نماد (Pair)</h3>
+            <table class="w-full text-xs text-right">
+              <thead><tr class="sub-surface bg-[#EAF2EF] text-[#1E3A34]"><th class="p-2">نماد</th><th class="p-2">تعداد</th><th class="p-2">Win %</th><th class="p-2">P&L</th></tr></thead>
+              <tbody id="tradeByPairBody" class="divide-y divide-gray-200/50"></tbody>
+            </table>
+          </div>
+          <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 overflow-x-auto">
+            <h3 class="text-xs font-bold mb-2">تحلیل ترید بر اساس روز هفته</h3>
+            <table class="w-full text-xs text-right">
+              <thead><tr class="sub-surface bg-[#EAF2EF] text-[#1E3A34]"><th class="p-2">روز</th><th class="p-2">تعداد</th><th class="p-2">Win %</th><th class="p-2">P&L</th></tr></thead>
+              <tbody id="tradeByDayBody" class="divide-y divide-gray-200/50"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 5: WEEKLY REVIEW -->
@@ -563,7 +1012,7 @@
       "Added / Extra": { bg: "bg-[#E8E2F4]", text: "text-[#3C2A63]" }
     };
 
-    const TEMPLATE_VERSION = 4;
+    const TEMPLATE_VERSION = 5;
     const POURIYA_TEMPLATE = {
       6: {
         "UNI Plan": ["Accounting", "Def", "17 Page Accounting", "17 Page QCM", "5 Video Def"],
@@ -785,7 +1234,15 @@
         wellness: {},
         trades: [],
         reviews: {},
-        deadlines: JSON.parse(JSON.stringify(meta.deadlines))
+        deadlines: JSON.parse(JSON.stringify(meta.deadlines)),
+        tradingSystem: {
+          rulesDone: {},
+          rulesItems: {},
+          checklists: {},
+          rpManual: {},
+          processScores: {},
+          weekendReviews: {}
+        }
       };
     }
 
@@ -1332,16 +1789,753 @@
       return { hours, trades, winRate: (wins + losses) > 0 ? (wins / (wins + losses)) * 100 : 0, pnl };
     }
 
+    const TR_RULES = [
+      { txt: "1. Meditation", cat: "ذهنی" },
+      { txt: "2. If You Lost 2 In Row, Call It A Day", cat: "ریسک" },
+      { txt: "3. Max Daily Trade = 3", cat: "ریسک" },
+      { txt: "4. Do Not Revenge Trading", cat: "ذهنی" },
+      { txt: "5. 30 Min Rest Between Trades", cat: "اجرا" },
+      { txt: "6. No Fake Confidence, Just Stick To Plan", cat: "ذهنی" },
+      { txt: "7. Do Not Gamble", cat: "ذهنی" },
+      { txt: "8. Obey The Set-up", cat: "اجرا" },
+      { txt: "9. Obey The Risk Management", cat: "ریسک" },
+      { txt: "10. No Fear", cat: "ذهنی" },
+      { txt: "11. No Greed", cat: "ذهنی" },
+      { txt: "12. No Fake Hope", cat: "ذهنی" },
+      { txt: "13. Be Friend with Market", cat: "ذهنی" },
+      { txt: "14. Do Not Move SL/TP", cat: "اجرا" },
+      { txt: "15. No Trades If Tired, Hungry, Angry, Sad", cat: "ذهنی" },
+      { txt: "16. Accept Losses As A Normal Cost", cat: "ذهنی" },
+      { txt: "17. Be Responsible", cat: "اجرا" },
+      { txt: "18. Max Weekly Loss = 5%", cat: "ریسک" }
+    ];
+    const PENALTY_RULE_MAP = { p1: 7, p2: 14, p3: 8, p4: 13, p5: 3, p6: 2 };
+
+    const TR_CHECKLIST = [
+      "1. Check Trading Plan",
+      "2. SL/TP Set Before Entry",
+      "3. Volume Based On RM",
+      "4. R:R ≥ 1:1.5",
+      "5. Calm, Slept Well",
+      "6. Not Hungry, Angry, Sad",
+      "7. Within Daily Max Trade",
+      "8. No \"Must Win\" Urge",
+      "9. Not Rushing",
+      "10. Inside Allowed Session",
+      "11. Obey The SetUp & Trust",
+      "12. One Trade At A Time",
+      "13. Enter On A Closed Candle",
+      "14. Rules Over Emotions",
+      "15. News Checked",
+      "16. Enter"
+    ];
+
+    const TR_SETUPS = [
+      "1. روی حمایت مقاومت های 1H و 30min (سطح 1: کومو، تنکن، کیجون / سطح 2: کومو، کیجون / سطح 3: کومو)",
+      "2. داخل ناحیه های 15min, 30min, 1H",
+      "3. تایید وضعیت توسط خطوط Ichi (کیجون، تنکن، چیکو)",
+      "4. تایید وضعیت توسط ابر کومو",
+      "5. تایید وضعیت توسط کندل ها"
+    ];
+
+    const TR_SECONDARY = [
+      "1. 17 H",
+      "2. 17 30m",
+      "3. اعداد 9, 17, 26, 33, 35, 45, 51, 52, 63, 73, 81, 90, 99, 123, 126, 161, 171",
+      "4. 17 F como",
+      "5. 17 P como",
+      "6. 26 P como",
+      "7. 35 P como",
+      "8. 52 P como"
+    ];
+
+    const TR_REWARDS = [
+      { id: "r1", label: "۱. شروط اصلی ستاپ (اجباری)", max: 3, auto: true },
+      { id: "r2", label: "۲. شروط تاییدی ستاپ", max: 1, auto: true },
+      { id: "r3", label: "۳. ورود دقیق طبق پلن", max: 3, auto: false },
+      { id: "r4", label: "۴. حجم و ریسک دقیقاً طبق قانون", max: 3, auto: false },
+      { id: "r5", label: "۵. SL طبق پلن", max: 2, auto: false },
+      { id: "r6", label: "۶. TP طبق پلن", max: 2, auto: false },
+      { id: "r7", label: "۷. قبل از ورود احساسات کنترل شد (چک‌لیست)", max: 2, auto: true },
+      { id: "r8", label: "۸. بعد از ورود دستکاری احساسی نکردم", max: 2, auto: false },
+      { id: "r9", label: "۹. ژورنال تا ۵ دقیقه بعد از معامله کامل شد", max: 2, auto: false },
+      { id: "r10", label: "۱۰. ستاپ نبود و وارد نشدم", max: 10, auto: false },
+      { id: "r11", label: "۱۱. ستاپ ناقص بود و جلوی خودمو گرفتم", max: 15, auto: false }
+    ];
+
+    const TR_PENALTIES = [
+      { id: "p1", label: "۱. ورود بدون ستاپ (شروط اصلی)", val: -15, auto: true },
+      { id: "p2", label: "۲. ورود بدون چک‌لیست و احساسی", val: -15, auto: true },
+      { id: "p3", label: "۳. افزایش ریسک", val: -25, auto: false },
+      { id: "p4", label: "۴. جابه‌جایی احساسی SL", val: -25, auto: false },
+      { id: "p5", label: "۵. Revenge Trade", val: -30, auto: false },
+      { id: "p6", label: "۶. معامله بیشتر از ۳ تا", val: -40, auto: true },
+      { id: "p7", label: "۷. ننوشتن معامله در ژورنال", val: -20, auto: false }
+    ];
+
+    const TR_PROCESS_PHASES = [
+      {
+        key: "pre", title: "قبل بازار (۲۰ امتیاز)", maxTotal: 20,
+        items: [
+          { id: "pre1", label: "۱. ستاپ شب قبل", max: 5 },
+          { id: "pre2", label: "۲. برگه روز آماده شد (Rules)", max: 5 },
+          { id: "pre3", label: "۳. مدیتیشن", max: 5 },
+          { id: "pre4", label: "۴. نوشتن جملات", max: 5 }
+        ]
+      },
+      {
+        key: "live", title: "حین بازار (۵۰ امتیاز)", maxTotal: 50,
+        items: [
+          { id: "live1", label: "۱. فقط ستاپ‌ها معامله شدن", max: 9 },
+          { id: "live2", label: "۲. حجم درست بود", max: 8 },
+          { id: "live3", label: "۳. SL رعایت شد", max: 8 },
+          { id: "live4", label: "۴. چک‌لیست + کنترل احساس", max: 9 },
+          { id: "live5", label: "۵. Revenge نبود", max: 8 },
+          { id: "live6", label: "۶. قوانین daily رعایت شد", max: 8 }
+        ]
+      },
+      {
+        key: "post", title: "بعد از بازار (۳۰ امتیاز)", maxTotal: 30,
+        items: [
+          { id: "post1", label: "۱. تمام معاملات ثبت شدن", max: 8 },
+          { id: "post2", label: "۲. علت ورود و خروج نوشته شد", max: 8 },
+          { id: "post3", label: "۳. اشتباهات ثبت شدن", max: 7 },
+          { id: "post4", label: "۴. نتیجه از کیفیت اجرا جدا بود", max: 7 }
+        ]
+      }
+    ];
+
+    let activeTrSub = "rules";
+    let activeTrSlot = "1";
+
+    let editingTradeId = null;
+
+    function ensureTradingSystem() {
+      const p = curProfile();
+      if (!p.tradingSystem) {
+        p.tradingSystem = { rulesDone: {}, rulesItems: {}, checklists: {}, rpManual: {}, processScores: {}, weekendReviews: {} };
+      }
+      const ts = p.tradingSystem;
+      if (!ts.rulesDone) ts.rulesDone = {};
+      if (!ts.rulesItems) ts.rulesItems = {};
+      if (!ts.checklists) ts.checklists = {};
+      if (!ts.rpManual) ts.rpManual = {};
+      if (!ts.processScores) ts.processScores = {};
+      if (!ts.weekendReviews) ts.weekendReviews = {};
+      if (!ts.ruleViolations) ts.ruleViolations = {};
+      if (!ts.affirmations) ts.affirmations = {};
+      if (!ts.customRules) ts.customRules = [];
+      if (!ts.noTradeLog) ts.noTradeLog = [];
+      if (!ts.settings) ts.settings = {};
+      if (ts.settings.startingBalance === undefined) ts.settings.startingBalance = 1000;
+      if (ts.settings.riskPct === undefined) ts.settings.riskPct = 1;
+      if (ts.settings.maxWeeklyLossPct === undefined) ts.settings.maxWeeklyLossPct = 5;
+      if (ts.settings.maxPenalty === undefined) ts.settings.maxPenalty = -40;
+      if (ts.settings.targetProcess === undefined) ts.settings.targetProcess = 90;
+      return ts;
+    }
+
+    function parseRRNumber(str) {
+      if (!str) return null;
+      const s = String(str).trim();
+      if (s.includes(":")) {
+        const parts = s.split(":");
+        const num = parseFloat(parts[1]);
+        const den = parseFloat(parts[0]) || 1;
+        return (!isNaN(num) && den > 0) ? num / den : null;
+      }
+      const v = parseFloat(s);
+      return isNaN(v) ? null : v;
+    }
+
+    function autoCalcTradeFormRR() {
+      const dir = document.getElementById("tDir")?.value || "Buy (Long)";
+      const entry = parseFloat(document.getElementById("tEntryPrice")?.value);
+      const sl = parseFloat(document.getElementById("tSL")?.value);
+      const tp = parseFloat(document.getElementById("tTP")?.value);
+      const exitP = parseFloat(document.getElementById("tExitPrice")?.value);
+      const pnl = parseFloat(document.getElementById("tPnl")?.value);
+      const ts = ensureTradingSystem();
+      const startBal = Number(ts.settings.startingBalance) || 0;
+      const isShort = dir.toLowerCase().includes("short") || dir.toLowerCase().includes("sell");
+
+      if (!isNaN(entry) && !isNaN(sl) && !isNaN(tp)) {
+        const risk = Math.abs(entry - sl);
+        const rew = Math.abs(tp - entry);
+        if (risk > 0) {
+          document.getElementById("tPlannedRR").value = `1:${(rew / risk).toFixed(2)}`;
+        }
+      }
+      if (!isNaN(entry) && !isNaN(sl) && !isNaN(exitP)) {
+        const risk = Math.abs(entry - sl);
+        if (risk > 0) {
+          const gain = isShort ? (entry - exitP) : (exitP - entry);
+          const rr = gain / risk;
+          document.getElementById("tRealizedRR").value = rr >= 0 ? `1:${rr.toFixed(2)}` : `-${Math.abs(rr).toFixed(2)}R`;
+        }
+      }
+      if (startBal > 0 && !isNaN(pnl)) {
+        const pct = (pnl / startBal) * 100;
+        document.getElementById("tBalChange").value = `${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%`;
+      }
+      // Risk check vs plan
+      const riskAlert = document.getElementById("trRiskAlertBadge");
+      const sizeVal = parseFloat(document.getElementById("tSize")?.value);
+      if (riskAlert) {
+        let overRisk = false;
+        if (startBal > 0 && !isNaN(entry) && !isNaN(sl) && !isNaN(sizeVal) && sizeVal > 0) {
+          const plannedRiskAmt = Math.abs(entry - sl) * sizeVal;
+          const allowed = startBal * ((Number(ts.settings.riskPct) || 1) / 100);
+          overRisk = plannedRiskAmt > allowed * 1.05;
+        } else if (startBal > 0 && !isNaN(pnl) && pnl < 0) {
+          const allowed = startBal * ((Number(ts.settings.riskPct) || 1) / 100);
+          overRisk = Math.abs(pnl) > allowed * 1.1;
+        }
+        riskAlert.classList.toggle("hidden", !overRisk);
+      }
+    }
+
+    function getLiveAccountBalance() {
+      const ts = ensureTradingSystem();
+      const startBal = Number(ts.settings.startingBalance) || 0;
+      const totalPnl = curProfile().trades.reduce((a, t) => a + (parseFloat(t.pnl) || 0), 0);
+      return startBal + totalPnl;
+    }
+
+    function exportTradeJournalExcel() {
+      if (typeof XLSX === "undefined") { showToast("کتابخانه اکسل در حال بارگذاری است"); return; }
+      const wb = XLSX.utils.book_new();
+      const mTrades = curProfile().trades.filter(t => t.date && t.date.startsWith(state.currentMonth));
+      const rows = [["#", "Date", "Pair", "Dir", "Entry Time", "Entry", "SL", "TP", "Size", "Planned R:R", "Exit Time", "Exit", "Exit Reason", "Realized R:R", "Status", "P/L ($)", "Bal Change %", "MAE", "MFE", "Feeling", "Discipline", "Strategy", "Setup Grade", "Mistake Tag", "Rule Followed", "Notes"]];
+      mTrades.forEach((t, i) => {
+        rows.push([i+1, t.date, t.pair||"", t.dir||"", t.entryTime||"", t.entryPrice||"", t.sl||"", t.tp||"", t.size||"", t.plannedRR||"", t.exitTime||"", t.exitPrice||"", t.exitReason||"", t.realizedRR||"", t.outcome||"", t.pnl||"", t.balChange||"", t.mae||"", t.mfe||"", t.feeling||"", t.discipline||"", t.strategy||"", t.setupGrade||"", t.mistakeTag||"", t.rule||"", t.note||""]);
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "Trade Journal");
+      XLSX.writeFile(wb, `Trade_Journal_${state.currentMonth}.xlsx`);
+      showToast("اکسل اختصاصی ژورنال ترید دانلود شد");
+    }
+
+    function exportTradeJournalPdfPrint() {
+      const mTrades = curProfile().trades.filter(t => t.date && t.date.startsWith(state.currentMonth));
+      const s = getTradeStats(state.currentMonth);
+      const win = window.open("", "_blank");
+      if (!win) { showToast("پاپ‌آپ مسدود شد؛ اجازه باز شدن تب جدید را بدهید"); return; }
+      const trs = mTrades.map((t, i) => `<tr><td>${i+1}</td><td>${escapeHtml(t.date)}</td><td>${escapeHtml(t.pair||"")}</td><td>${escapeHtml(t.dir||"")}</td><td>${escapeHtml(t.entryPrice||"")}</td><td>${escapeHtml(t.exitPrice||"")}</td><td>${escapeHtml(t.plannedRR||"")}</td><td>${escapeHtml(t.realizedRR||"")}</td><td>${escapeHtml(t.outcome||"")}</td><td>$${Number(t.pnl||0).toFixed(2)}</td><td>${escapeHtml(t.setupGrade||"")}</td><td>${escapeHtml(t.mistakeTag||"")}</td><td>${escapeHtml(t.note||"")}</td></tr>`).join("");
+      win.document.write(`<html dir="rtl" lang="fa"><head><meta charset="utf-8"><title>کارنامه ژورنال ترید ${state.currentMonth}</title><style>body{font-family:sans-serif;padding:24px;color:#111}h1{font-size:18px;margin-bottom:4px}.kpi{display:flex;gap:12px;margin:12px 0;font-size:13px}.kpi div{background:#f3f4f6;padding:8px 12px;border-radius:8px}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #d1d5db;padding:6px;text-align:center}th{background:#1E3A34;color:#fff}@media print{button{display:none}}</style></head><body><button onclick="window.print()" style="margin-bottom:12px;padding:6px 14px;cursor:pointer">چاپ / ذخیره PDF</button><h1>کارنامه ماهانه ژورنال ترید — ${state.currentMonth}</h1><div class="kpi"><div>تعداد معامله: <b>${s.trades}</b></div><div>Win Rate: <b>${s.winRate.toFixed(1)}%</b></div><div>Net P&L: <b>$${s.pnl.toFixed(2)}</b></div><div>بالانس لحظه‌ای: <b>$${getLiveAccountBalance().toFixed(2)}</b></div></div><table><thead><tr><th>#</th><th>تاریخ</th><th>نماد</th><th>جهت</th><th>ورود</th><th>خروج</th><th>Plan R:R</th><th>Real R:R</th><th>وضعیت</th><th>P&L</th><th>گرید</th><th>خطا</th><th>توضیحات</th></tr></thead><tbody>${trs}</tbody></table></body></html>`);
+      win.document.close();
+    }
+
+    function getTrDayIso() {
+      const el = document.getElementById("trDayPicker");
+      if (el && el.value) return el.value;
+      if (state.selectedDate) return state.selectedDate;
+      return getTodayIso();
+    }
+
+    function getSlotData(dayIso, slot) {
+      const ts = ensureTradingSystem();
+      if (!ts.checklists[dayIso]) ts.checklists[dayIso] = {};
+      if (!ts.checklists[dayIso][slot]) ts.checklists[dayIso][slot] = { checks: {}, setups: {}, secondaries: {} };
+      return ts.checklists[dayIso][slot];
+    }
+
+    function computeDailyRP(dayIso) {
+      const ts = ensureTradingSystem();
+      const dayTrades = curProfile().trades.filter(t => t.date === dayIso && t.focus === "Trade");
+      const tradeCount = dayTrades.length;
+      const man = ts.rpManual[dayIso] || {};
+      const slot1 = getSlotData(dayIso, "1");
+      const setupMainCnt = Object.values(slot1.setups || {}).filter(Boolean).length;
+      const secCnt = Object.values(slot1.secondaries || {}).filter(Boolean).length;
+      const chkCnt = Object.values(slot1.checks || {}).filter(Boolean).length;
+
+      const startBal = Number(ts.settings.startingBalance) || 1000;
+      const maxRiskAmt = startBal * ((Number(ts.settings.riskPct) || 1) / 100);
+      const maxPenCap = Number(ts.settings.maxPenalty) || -40;
+      const anyOverRisk = dayTrades.some(t => {
+        const pnl = parseFloat(t.pnl);
+        return !isNaN(pnl) && pnl < 0 && Math.abs(pnl) > maxRiskAmt * 1.1;
+      });
+      const anyFastJournal = dayTrades.some(t => {
+        if (!t.exitTime || !t.submittedAt) return false;
+        const [eh, em] = t.exitTime.split(":").map(Number);
+        const dt = new Date(t.submittedAt);
+        const diff = Math.abs((dt.getHours()*60 + dt.getMinutes()) - (eh*60 + em));
+        return diff <= 5;
+      });
+      const missingJournal = dayTrades.some(t => !t.exitPrice || !String(t.note || "").trim());
+
+      const autoRewards = {
+        r1: setupMainCnt === 5 ? 3 : (setupMainCnt >= 3 && tradeCount > 0 ? 1 : 0),
+        r2: secCnt >= 1 ? 1 : 0,
+        r4: (tradeCount > 0 && !anyOverRisk) ? 3 : 0,
+        r7: chkCnt >= 14 ? 2 : 0,
+        r9: anyFastJournal ? 2 : 0
+      };
+      const autoPenalties = {
+        p1: (tradeCount > 0 && setupMainCnt === 0) ? -15 : 0,
+        p2: (tradeCount > 0 && chkCnt < 10) ? -15 : 0,
+        p6: tradeCount > 3 ? maxPenCap : 0
+      };
+
+      let rewardTotal = 0;
+      TR_REWARDS.forEach(r => {
+        const isAuto = r.auto || r.id === "r4" || r.id === "r9";
+        const val = isAuto ? (man[r.id] !== undefined && man[r.id] !== "" ? Number(man[r.id]) : (autoRewards[r.id] || 0)) : (Number(man[r.id]) || 0);
+        rewardTotal += Math.max(0, Math.min(r.max, val));
+      });
+      let penaltyRaw = 0;
+      TR_PENALTIES.forEach(p => {
+        const val = p.auto ? (man[p.id] !== undefined && man[p.id] !== "" ? Number(man[p.id]) : autoPenalties[p.id]) : (Number(man[p.id]) || 0);
+        penaltyRaw += Math.min(0, val);
+      });
+      const penaltyCapped = Math.max(maxPenCap, penaltyRaw);
+      return { rewardTotal, penaltyRaw, penaltyCapped, maxPenCap, missingJournal, anyOverRisk, net: rewardTotal + penaltyCapped, autoRewards, autoPenalties, tradeCount };
+    }
+
+    function computeDailyProcessScore(dayIso) {
+      const ts = ensureTradingSystem();
+      const ps = ts.processScores[dayIso] || {};
+      let pre = 0, live = 0, post = 0;
+      TR_PROCESS_PHASES.forEach(ph => {
+        ph.items.forEach(it => {
+          const v = Math.max(0, Math.min(it.max, Number(ps[it.id]) || 0));
+          if (ph.key === "pre") pre += v;
+          if (ph.key === "live") live += v;
+          if (ph.key === "post") post += v;
+        });
+      });
+      return { pre, live, post, total: pre + live + post };
+    }
+
+    function getAllTrRules() {
+      const ts = ensureTradingSystem();
+      return [...TR_RULES, ...(ts.customRules || [])];
+    }
+
+    function computeRuleStreak() {
+      const ts = ensureTradingSystem();
+      let streak = 0;
+      const d = new Date(getTrDayIso() + "T00:00:00");
+      for (let i = 0; i < 60; i++) {
+        const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        const hasViol = Object.values(ts.ruleViolations[iso] || {}).some(v => v && v.violated);
+        if (ts.rulesDone[iso] && !hasViol) { streak++; d.setDate(d.getDate() - 1); }
+        else break;
+      }
+      return streak;
+    }
+
+    function getTopViolatedRules() {
+      const ts = ensureTradingSystem();
+      const rules = getAllTrRules();
+      const counts = {};
+      Object.values(ts.ruleViolations || {}).forEach(dayMap => {
+        Object.keys(dayMap || {}).forEach(idx => {
+          if (dayMap[idx] && dayMap[idx].violated) counts[idx] = (counts[idx] || 0) + 1;
+        });
+      });
+      return Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .map(([idx, cnt]) => {
+          const r = rules[Number(idx)];
+          return r ? `${r.txt.split(".")[0]}. ${r.txt.replace(/^\d+\.\s*/, "").slice(0, 22)} (${cnt}×)` : null;
+        })
+        .filter(Boolean);
+    }
+
+    function getCurrentSessionLabel() {
+      const h = new Date().getUTCHours();
+      if (h >= 12 && h < 16) return "London / NY Overlap (اوج حجم)";
+      if (h >= 7 && h < 12) return "London Session";
+      if (h >= 16 && h < 21) return "New York Session";
+      return "Asia Session (کم‌حجم)";
+    }
+
+    function updatePositionCalc() {
+      const bal = parseFloat(document.getElementById("calcBalance")?.value);
+      const rPct = parseFloat(document.getElementById("calcRiskPct")?.value);
+      const entry = parseFloat(document.getElementById("calcEntry")?.value);
+      const sl = parseFloat(document.getElementById("calcSL")?.value);
+      const tp = parseFloat(document.getElementById("calcTP")?.value);
+      const riskAmt = (!isNaN(bal) && !isNaN(rPct)) ? (bal * rPct / 100) : 0;
+      const slDist = (!isNaN(entry) && !isNaN(sl)) ? Math.abs(entry - sl) : 0;
+      const size = (riskAmt > 0 && slDist > 0) ? (riskAmt / slDist) : 0;
+      const tpDist = (!isNaN(entry) && !isNaN(tp)) ? Math.abs(tp - entry) : 0;
+      const rr = (slDist > 0 && tpDist > 0) ? (tpDist / slDist) : 0;
+
+      const elRisk = document.getElementById("calcOutRisk");
+      const elSize = document.getElementById("calcOutSize");
+      const elRR = document.getElementById("calcOutRR");
+      const elWarn = document.getElementById("calcRRWarning");
+      const elWrap = document.getElementById("calcOutRRWrap");
+      if (elRisk) elRisk.textContent = `$${riskAmt.toFixed(2)}`;
+      if (elSize) elSize.textContent = size > 0 ? size.toFixed(4) : "0";
+      if (elRR) elRR.textContent = rr > 0 ? `1:${rr.toFixed(2)}` : "-";
+      const badRR = rr > 0 && rr < 1.5;
+      if (elWarn) elWarn.classList.toggle("hidden", !badRR);
+      if (elWrap) {
+        elWrap.className = "px-2.5 py-1 rounded-lg font-bold " + (badRR ? "bg-[#F8D7DA] text-[#842029]" : rr >= 1.5 ? "bg-[#D1E7DD] text-[#0F5132]" : "bg-[#FFF3CD] text-[#664D03]");
+      }
+      return { riskAmt, size, rr, badRR, entry, sl, tp };
+    }
+
+    let _readTimerInt = null, _readSecLeft = 120;
+    let _restTimerInt = null, _restSecLeft = 1800;
+    function fmtMMSS(sec) {
+      return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+    }
+
+    function startRestTimerAuto() {
+      clearInterval(_restTimerInt);
+      _restSecLeft = 1800;
+      const disp = document.getElementById("trRestTimerDisplay");
+      if (disp) disp.textContent = fmtMMSS(_restSecLeft);
+      _restTimerInt = setInterval(() => {
+        _restSecLeft = Math.max(0, _restSecLeft - 1);
+        const d = document.getElementById("trRestTimerDisplay");
+        if (d) d.textContent = fmtMMSS(_restSecLeft);
+        if (_restSecLeft === 0) { clearInterval(_restTimerInt); _restTimerInt = null; showToast("۳۰ دقیقه استراحت تمام شد!"); }
+      }, 1000);
+      const btn = document.getElementById("btnRestTimerToggle");
+      if (btn) btn.textContent = "توقف";
+    }
+
     function renderJournal() {
+      const dayPicker = document.getElementById("trDayPicker");
+      if (dayPicker && !dayPicker.value) dayPicker.value = state.selectedDate || getTodayIso();
+      const dayIso = getTrDayIso();
+      const ts = ensureTradingSystem();
+
+      // KPI Strip
       const mTrades = curProfile().trades.filter(t => t.date && t.date.startsWith(state.currentMonth));
       const s = getTradeStats(state.currentMonth);
       document.getElementById("jKpiHours").textContent = s.hours.toFixed(1);
       document.getElementById("jKpiTrades").textContent = s.trades;
       document.getElementById("jKpiWin").textContent = `${s.winRate.toFixed(1)}%`;
       document.getElementById("jKpiPnl").textContent = `$${s.pnl.toFixed(2)}`;
+      const rpToday = computeDailyRP(dayIso);
+      const psToday = computeDailyProcessScore(dayIso);
+      document.getElementById("jKpiProcess").textContent = `${psToday.total} / 100`;
+      document.getElementById("jKpiRP").textContent = (rpToday.net >= 0 ? "+" : "") + rpToday.net;
 
-      // Breakdown by Pair & Weekday
-      const byPair = {}, byDay = {};
+      // Badges
+      const dcBadge = document.getElementById("trDailyCountBadge");
+      if (dcBadge) {
+        dcBadge.textContent = `معامله امروز: ${rpToday.tradeCount} / 3`;
+        dcBadge.className = "px-2.5 py-1 rounded-full " + (rpToday.tradeCount > 3 ? "bg-[#F8D7DA] text-[#842029]" : "bg-[#EAF2EF] text-[#1E3A34]");
+      }
+      const warnLimit = document.getElementById("trWarnLimit");
+      if (warnLimit) warnLimit.classList.toggle("hidden", rpToday.tradeCount < 3);
+      const rrDone = Boolean(ts.rulesDone[dayIso]);
+      const rrBadge = document.getElementById("trRulesReadBadge");
+      if (rrBadge) {
+        rrBadge.textContent = rrDone ? "Rules: خوانده شد ✓" : "Rules: خوانده نشده";
+        rrBadge.className = "px-2.5 py-1 rounded-full " + (rrDone ? "bg-[#D1E7DD] text-[#0F5132]" : "bg-[#FFF3CD] text-[#664D03]");
+      }
+
+      // Sub-tab switching visuals
+      document.querySelectorAll(".tr-sub-btn").forEach(btn => {
+        const active = btn.dataset.trSub === activeTrSub;
+        btn.className = "tr-sub-btn px-3 py-1.5 text-xs font-bold rounded-xl transition " + (active ? "bg-[#1E3A34] text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200");
+      });
+      document.querySelectorAll(".tr-sub-panel").forEach(p => p.classList.toggle("hidden", p.id !== "tr-sub-" + activeTrSub));
+
+      // 1. Render Categorized Rules + Streak + High-Risk + Violations + Affirmations
+      const allRules = getAllTrRules();
+      const rItems = ts.rulesItems[dayIso] || {};
+      const rViols = ts.ruleViolations[dayIso] || {};
+      document.getElementById("trRuleStreak").textContent = `${computeRuleStreak()} روز متوالی`;
+      const topRisks = getTopViolatedRules();
+      document.getElementById("trHighRiskText").textContent = topRisks.length ? topRisks.join(" • ") : "هنوز نقضی ثبت نشده است.";
+      const affEl = document.getElementById("trAffirmInput");
+      if (affEl && document.activeElement !== affEl) affEl.value = ts.affirmations[dayIso] || "";
+      const affDone = Boolean((ts.affirmations[dayIso] || "").trim());
+      const affBadge = document.getElementById("trAffirmBadge");
+      if (affBadge) {
+        affBadge.textContent = affDone ? "ثبت شد ✓ (+5 در Process Score)" : "متصل به امتیاز قبل بازار";
+        affBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full " + (affDone ? "bg-[#D1E7DD] text-[#0F5132]" : "bg-gray-100 text-gray-600");
+      }
+
+      const cats = ["ذهنی", "ریسک", "اجرا"];
+      document.getElementById("trRulesList").innerHTML = cats.map(cat => {
+        const rows = allRules.map((r, idx) => ({ r, idx })).filter(x => x.r.cat === cat).map(({ r, idx }) => {
+          const checked = Boolean(rItems[idx]);
+          const viol = rViols[idx] || {};
+          const isCustom = idx >= TR_RULES.length;
+          return `<div class="p-2.5 rounded-xl border ${viol.violated ? "bg-[#F8D7DA]/60 border-[#DC3545]" : checked ? "bg-[#EAF2EF] border-[#3D6B5E]" : "bg-[#FAF8F5] border-gray-200"} space-y-1.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2 flex-1 cursor-pointer">
+                <input type="checkbox" data-tr-rule-idx="${idx}" ${checked ? "checked" : ""} class="w-4 h-4 accent-[#1E3A34]" />
+                <span dir="ltr" class="font-medium text-left">${escapeHtml(r.txt)}</span>
+              </label>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-viol-idx="${idx}" class="px-2 py-0.5 text-[10px] font-bold rounded-lg border ${viol.violated ? "bg-[#DC3545] text-white border-[#DC3545]" : "bg-white text-[#842029] border-rose-200"}">${viol.violated ? "نقض شد ✕" : "نقض؟"}</button>
+                ${isCustom ? `<button type="button" data-del-custom-rule="${idx - TR_RULES.length}" class="text-[10px] text-rose-500 font-bold">حذف</button>` : ""}
+              </div>
+            </div>
+            ${viol.violated ? `<input type="text" data-viol-reason="${idx}" value="${escapeHtml(viol.reason || "")}" placeholder="علت نقض این قانون..." class="tr-viol-reason w-full px-2 py-1 text-[11px] rounded-lg border border-rose-200 bg-white" />` : ""}
+          </div>`;
+        }).join("");
+        return `<div class="space-y-2"><div class="text-xs font-bold px-2.5 py-1 rounded-lg bg-[#EAF2EF] text-[#1E3A34] inline-block">دسته: ${cat}</div><div class="grid grid-cols-1 md:grid-cols-2 gap-2">${rows || '<p class="text-[11px] opacity-50">موردی نیست</p>'}</div></div>`;
+      }).join("");
+
+      // Update Checklist Upgrades (Session, 2-Loss Lock, Setup Grade, Calc, No-Trade History)
+      const sessEl = document.getElementById("trSessionBadge");
+      if (sessEl) sessEl.textContent = getCurrentSessionLabel();
+      const dayTradesForLock = curProfile().trades.filter(t => t.date === dayIso && t.focus === "Trade");
+      const lastTwoLost = dayTradesForLock.length >= 2 && dayTradesForLock.slice(-2).every(t => t.outcome === "Loss");
+      const lockBanner = document.getElementById("trTwoLossBanner");
+      if (lockBanner) lockBanner.classList.toggle("hidden", !lastTwoLost);
+      const calcState = updatePositionCalc();
+
+      // 2. Render Checklist + Set-Up + Secondary
+      document.querySelectorAll(".tr-slot-btn").forEach(b => {
+        const act = b.dataset.trSlot === activeTrSlot;
+        b.className = "tr-slot-btn px-3 py-1 rounded-lg border transition " + (act ? "bg-[#1E3A34] text-white border-[#1E3A34]" : "bg-white text-gray-700 border-gray-300");
+      });
+      const slotData = getSlotData(dayIso, activeTrSlot);
+      const chkDone = Object.values(slotData.checks || {}).filter(Boolean).length;
+      const stDone = Object.values(slotData.setups || {}).filter(Boolean).length;
+      const secDone = Object.values(slotData.secondaries || {}).filter(Boolean).length;
+      document.getElementById("trChkProgress").textContent = `${chkDone} / 16`;
+      document.getElementById("trSetupProgress").textContent = `${stDone} / 5`;
+      document.getElementById("trSecProgress").textContent = `${secDone} / 8`;
+
+      const gradeEl = document.getElementById("trSetupGradeBadge");
+      if (gradeEl) {
+        const g = stDone === 5 && secDone >= 3 ? "A+ (فوق‌العاده)" : stDone === 5 && secDone >= 1 ? "A (کامل)" : stDone >= 3 ? "B (متوسط)" : "No Setup";
+        gradeEl.textContent = g;
+      }
+      document.getElementById("trChecklistItems").innerHTML = TR_CHECKLIST.map((txt, idx) => {
+        const c = Boolean(slotData.checks[idx]);
+        const rrBad = (idx === 3 && calcState.badRR);
+        return `<label class="flex items-center gap-2 p-2 rounded-xl border ${rrBad ? "bg-[#F8D7DA] border-[#DC3545] text-[#842029]" : c ? "bg-[#EAF2EF] border-[#3D6B5E]" : "bg-[#FAF8F5] border-gray-200"} cursor-pointer">
+          <input type="checkbox" data-tr-chk="${idx}" ${c ? "checked" : ""} class="w-4 h-4 accent-[#1E3A34]" />
+          <span dir="ltr" class="flex-1 text-left font-medium">${escapeHtml(txt)}${rrBad ? " ⚠️ (< 1:1.5)" : ""}</span>
+        </label>`;
+      }).join("");
+      const ntHistEl = document.getElementById("trNoTradeHistory");
+      if (ntHistEl) {
+        const ntList = (ts.noTradeLog || []).slice().reverse().slice(0, 10);
+        ntHistEl.innerHTML = ntList.length ? ntList.map(x => `<div class="flex items-center justify-between p-2 rounded-xl bg-[#FAF8F5] border border-gray-200">
+          <span><b>${escapeHtml(x.date)}</b> — ${escapeHtml(x.reason)} (${x.setupCnt}/5 Setup, ${x.secCnt}/8 Sec)</span>
+          <span class="font-bold text-[#0F5132]" dir="ltr">+${x.points}</span>
+        </div>`).join("") : '<p class="opacity-50 text-[11px]">هنوز موردی ثبت نشده است.</p>';
+      }
+
+      document.getElementById("trSetupItems").innerHTML = TR_SETUPS.map((txt, idx) => {
+        const c = Boolean(slotData.setups[idx]);
+        return `<label class="flex items-start gap-2 p-2 rounded-xl border ${c ? "bg-[#E8E2F4] border-[#3C2A63]" : "bg-[#FAF8F5] border-gray-200"} cursor-pointer">
+          <input type="checkbox" data-tr-setup="${idx}" ${c ? "checked" : ""} class="w-4 h-4 mt-0.5 accent-[#3C2A63]" />
+          <span class="flex-1 font-medium">${escapeHtml(txt)}</span>
+        </label>`;
+      }).join("");
+
+      document.getElementById("trSecondaryItems").innerHTML = TR_SECONDARY.map((txt, idx) => {
+        const c = Boolean(slotData.secondaries[idx]);
+        return `<label class="flex items-start gap-2 p-2 rounded-xl border ${c ? "bg-[#FFF3CD] border-[#C89B3C]" : "bg-[#FAF8F5] border-gray-200"} cursor-pointer">
+          <input type="checkbox" data-tr-sec="${idx}" ${c ? "checked" : ""} class="w-4 h-4 mt-0.5 accent-[#C89B3C]" />
+          <span class="flex-1 font-medium" dir="ltr">${escapeHtml(txt)}</span>
+        </label>`;
+      }).join("");
+
+      // Auto-sync date field in form
+      const tDateEl = document.getElementById("tDate");
+      if (tDateEl && !tDateEl.value) tDateEl.value = dayIso;
+
+      // Live Balance & Settings Inputs
+      const sbEl = document.getElementById("trStartBalInput");
+      if (sbEl && document.activeElement !== sbEl) sbEl.value = ts.settings.startingBalance;
+      const liveBalEl = document.getElementById("trLiveBalance");
+      if (liveBalEl) liveBalEl.textContent = `$${getLiveAccountBalance().toFixed(2)}`;
+      const sRisk = document.getElementById("setRiskPct"); if (sRisk && document.activeElement !== sRisk) sRisk.value = ts.settings.riskPct;
+      const sMaxW = document.getElementById("setMaxWeeklyLoss"); if (sMaxW && document.activeElement !== sMaxW) sMaxW.value = ts.settings.maxWeeklyLossPct;
+      const sMaxP = document.getElementById("setMaxPenalty"); if (sMaxP && document.activeElement !== sMaxP) sMaxP.value = ts.settings.maxPenalty;
+      const sTgtP = document.getElementById("setTargetProcess"); if (sTgtP && document.activeElement !== sTgtP) sTgtP.value = ts.settings.targetProcess;
+      const tgtLbl = document.getElementById("trTargetProcessLabel"); if (tgtLbl) tgtLbl.textContent = ts.settings.targetProcess;
+      const penTitle = document.getElementById("trPenaltyTitleCap"); if (penTitle) penTitle.textContent = `جریمه‌ها (Punishment) — سقف: ${rpToday.maxPenCap}`;
+
+      // Monthly Goals & Outcome vs Execution
+      const mDaysAll = getMonthDays(state.currentMonth);
+      let mProcSum = 0, mProcN = 0, mNetRP = 0;
+      mDaysAll.forEach(d => {
+        const psD = computeDailyProcessScore(d.iso);
+        if (psD.total > 0) { mProcSum += psD.total; mProcN++; }
+        mNetRP += computeDailyRP(d.iso).net;
+      });
+      const mProcAvg = mProcN ? mProcSum / mProcN : 0;
+      const tgtProc = Number(ts.settings.targetProcess) || 90;
+      const mpBadge = document.getElementById("trMonthlyProcBadge"); if (mpBadge) mpBadge.textContent = `میانگین ماه: ${mProcAvg.toFixed(1)}`;
+      const mrpBadge = document.getElementById("trMonthlyRPBadge"); if (mrpBadge) mrpBadge.textContent = `Net RP ماه: ${mNetRP >= 0 ? "+" : ""}${mNetRP}`;
+      const mgBar = document.getElementById("trMonthlyGoalBar");
+      if (mgBar) {
+        mgBar.style.width = `${Math.min(100, (mProcAvg / tgtProc) * 100)}%`;
+        mgBar.className = "h-2 rounded-full transition-all " + (mProcAvg >= tgtProc ? "bg-[#198754]" : mProcAvg >= 75 ? "bg-[#C89B3C]" : "bg-[#DC3545]");
+      }
+      const dayPnlToday = curProfile().trades.filter(t => t.date === dayIso).reduce((a, t) => a + (parseFloat(t.pnl) || 0), 0);
+      const oeBadge = document.getElementById("trOutcomeExecBadge");
+      if (oeBadge) {
+        let lbl = "تحلیل اجرا در برابر سود/زیان: بدون داده کامل امروز";
+        let cls = "bg-[#FAF8F5] border-gray-200 text-gray-700";
+        if (psToday.total >= 85 && dayPnlToday > 0) { lbl = "✅ اجرای عالی و برد طبق سیستم"; cls = "bg-[#D1E7DD] border-[#198754] text-[#0F5132]"; }
+        else if (psToday.total >= 85 && dayPnlToday < 0) { lbl = "💎 اجرای عالی با ضرر طبیعی (آفرین به انضباط)"; cls = "bg-[#D9EEF3] border-[#164E63] text-[#164E63]"; }
+        else if (psToday.total > 0 && psToday.total < 75 && dayPnlToday > 0) { lbl = "⚠️ برد شانسی با اجرای بد (خطر تکرار!)"; cls = "bg-[#FFF3CD] border-[#C89B3C] text-[#664D03]"; }
+        else if (psToday.total > 0 && psToday.total < 75 && dayPnlToday < 0) { lbl = "🚨 ضرر ناشی از اجرای ضعیف — مرور قوانین"; cls = "bg-[#F8D7DA] border-[#DC3545] text-[#842029]"; }
+        oeBadge.textContent = lbl;
+        oeBadge.className = "text-[11px] font-bold px-3 py-1.5 rounded-xl border inline-block " + cls;
+      }
+
+      // Auto-sync Meditation (pre3) from tab-today silently if done
+      const dayObjNow = getMonthDays(dayIso.slice(0, 7)).find(d => d.iso === dayIso);
+      if (dayObjNow && curProfile().statuses[`${dayIso}::God::Meditation`] === "Done") {
+        if (!ts.processScores[dayIso]) ts.processScores[dayIso] = {};
+        if (!ts.processScores[dayIso].pre3) ts.processScores[dayIso].pre3 = 5;
+      }
+
+      // 3. Render Reward & Punishment
+      const man = ts.rpManual[dayIso] || {};
+      document.getElementById("trRewardTotalBadge").textContent = `+${rpToday.rewardTotal}`;
+      document.getElementById("trPenaltyTotalBadge").textContent = `${rpToday.penaltyCapped} (خام: ${rpToday.penaltyRaw})`;
+      const capRatio = Math.min(100, (Math.abs(rpToday.penaltyCapped) / Math.abs(rpToday.maxPenCap)) * 100);
+      const capBar = document.getElementById("trPenaltyCapBar");
+      const capSt = document.getElementById("trPenaltyCapStatus");
+      if (capBar) {
+        capBar.style.width = `${capRatio}%`;
+        capBar.className = "h-2 rounded-full transition-all " + (capRatio >= 85 ? "bg-[#DC3545]" : capRatio >= 50 ? "bg-[#C89B3C]" : "bg-[#198754]");
+      }
+      if (capSt) capSt.textContent = capRatio >= 100 ? "به سقف رسید!" : capRatio >= 75 ? "نزدیک سقف هشدار" : `${capRatio.toFixed(0)}% از سقف`;
+      const penSug = document.getElementById("trPenaltySuggestBanner");
+      if (penSug) penSug.classList.toggle("hidden", !rpToday.missingJournal);
+
+      document.getElementById("trRewardList").innerHTML = TR_REWARDS.map(r => {
+        const isAutoR = r.auto || r.id === "r4" || r.id === "r9";
+        const curVal = isAutoR
+          ? (man[r.id] !== undefined && man[r.id] !== "" ? man[r.id] : (rpToday.autoRewards[r.id] ?? 0))
+          : (man[r.id] ?? "");
+        return `<div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-[#FAF8F5] border border-gray-200">
+          <div class="flex-1">
+            <span class="font-medium">${escapeHtml(r.label)}</span>
+            <span class="mr-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded ${isAutoR ? "bg-[#EAF2EF] text-[#1E3A34]" : "bg-gray-200 text-gray-700"}">${isAutoR ? "خودکار" : "دستی"}</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-[10px] opacity-70" dir="ltr">max +${r.max}</span>
+            <input type="number" min="0" max="${r.max}" data-rp-id="${r.id}" value="${curVal}" placeholder="0..${r.max}" class="tr-rp-input w-16 px-2 py-1 text-center rounded-lg border border-gray-300 bg-white font-bold" />
+          </div>
+        </div>`;
+      }).join("");
+
+      document.getElementById("trPenaltyList").innerHTML = TR_PENALTIES.map(p => {
+        const curVal = p.auto
+          ? (man[p.id] !== undefined && man[p.id] !== "" ? man[p.id] : rpToday.autoPenalties[p.id])
+          : (man[p.id] ?? "");
+        return `<div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-[#FAF8F5] border border-gray-200">
+          <div class="flex-1">
+            <span class="font-medium">${escapeHtml(p.label)}</span>
+            <span class="mr-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded ${p.auto ? "bg-[#F8D7DA] text-[#842029]" : "bg-gray-200 text-gray-700"}">${p.auto ? "خودکار" : "دستی"}</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-[10px] opacity-70" dir="ltr">${p.val}</span>
+            <input type="number" min="${p.val}" max="0" data-rp-id="${p.id}" value="${curVal}" placeholder="0 یا ${p.val}" class="tr-rp-input w-16 px-2 py-1 text-center rounded-lg border border-gray-300 bg-white font-bold text-[#842029]" />
+          </div>
+        </div>`;
+      }).join("");
+
+      // 4. Render Process Score Grid
+      const ps = ts.processScores[dayIso] || {};
+      const psBadgeEl = document.getElementById("trProcessTotalBadge");
+      psBadgeEl.textContent = `${psToday.total} / 100`;
+      psBadgeEl.className = "text-sm font-bold px-3 py-1 rounded-full text-white " + (psToday.total >= 90 ? "bg-[#198754]" : psToday.total >= 75 ? "bg-[#C89B3C]" : "bg-[#DC3545]");
+      document.getElementById("trProcessGrid").innerHTML = TR_PROCESS_PHASES.map(ph => {
+        const phSum = ph.items.reduce((a, it) => a + Math.max(0, Math.min(it.max, Number(ps[it.id]) || 0)), 0);
+        return `<div class="p-3 rounded-xl bg-[#FAF8F5] border border-gray-200 space-y-2">
+          <div class="flex items-center justify-between font-bold text-[#1E3A34]">
+            <span>${ph.title}</span>
+            <span>${phSum}/${ph.maxTotal}</span>
+          </div>
+          ${ph.items.map(it => `<div class="flex items-center justify-between gap-2">
+            <span class="text-[11px]">${it.label}</span>
+            <input type="number" min="0" max="${it.max}" data-ps-id="${it.id}" value="${ps[it.id] ?? ""}" placeholder="0-${it.max}" class="tr-ps-input w-14 px-2 py-1 text-center rounded-lg border border-gray-300 bg-white font-bold text-xs" />
+          </div>`).join("")}
+        </div>`;
+      }).join("");
+
+      // 5. Render Open & Closed Trades List with Search/Filters
+      const fPair = (document.getElementById("tfPair")?.value || "").trim().toLowerCase();
+      const fOut = document.getElementById("tfOutcome")?.value || "";
+      const fExit = document.getElementById("tfExitReason")?.value || "";
+      const fStrat = (document.getElementById("tfStrategy")?.value || "").trim().toLowerCase();
+      const fFrom = document.getElementById("tfFrom")?.value || "";
+      const fTo = document.getElementById("tfTo")?.value || "";
+
+      const filteredTrades = mTrades.filter(t => {
+        if (fPair && !(t.pair || "").toLowerCase().includes(fPair)) return false;
+        if (fOut && t.outcome !== fOut) return false;
+        if (fExit && t.exitReason !== fExit) return false;
+        if (fStrat && !(t.strategy || "").toLowerCase().includes(fStrat)) return false;
+        if (fFrom && t.date < fFrom) return false;
+        if (fTo && t.date > fTo) return false;
+        return true;
+      });
+      const openTrades = filteredTrades.filter(t => t.focus === "Trade" && (!t.exitPrice || t.outcome === "Open"));
+      const closedTrades = filteredTrades.filter(t => !(t.focus === "Trade" && (!t.exitPrice || t.outcome === "Open")));
+
+      const renderTradeCard = (t, num, isOpen) => {
+        const badgeCls = isOpen ? "bg-[#FFF3CD] text-[#664D03]" : t.outcome === "Win" ? "bg-[#D1E7DD] text-[#0F5132]" : t.outcome === "Loss" ? "bg-[#F8D7DA] text-[#842029]" : "bg-gray-200 text-gray-700";
+        return `<div class="card-surface bg-white rounded-2xl p-3.5 shadow-sm border ${isOpen ? "border-[#C89B3C]" : "border-gray-200"} space-y-1.5">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2 text-xs" dir="ltr">
+              <span class="font-bold">#${num}</span>
+              <span class="font-bold">${escapeHtml(t.date)}</span>
+              <span class="px-2 py-0.5 rounded bg-[#EAF2EF] text-[#1E3A34] font-semibold">${escapeHtml(t.focus)}</span>
+              ${t.pair ? `<span class="font-bold">${escapeHtml(t.pair)} (${escapeHtml(t.dir || "")})</span>` : ""}
+              <span class="px-2 py-0.5 rounded font-bold ${badgeCls}">${escapeHtml(isOpen ? "Open" : t.outcome)}</span>
+              ${t.pnl !== "" && t.pnl !== undefined ? `<span class="font-bold ${Number(t.pnl)>=0?"text-[#0F5132]":"text-[#842029]"}">$${Number(t.pnl).toFixed(2)}</span>` : ""}
+              ${t.exitReason ? `<span class="px-1.5 py-0.5 rounded bg-gray-100 text-gray-700 text-[10px]">${escapeHtml(t.exitReason)}</span>` : ""}
+              ${t.setupGrade ? `<span class="px-1.5 py-0.5 rounded bg-[#E8E2F4] text-[#3C2A63] text-[10px] font-bold">${escapeHtml(t.setupGrade)}</span>` : ""}
+              ${t.mistakeTag ? `<span class="px-1.5 py-0.5 rounded bg-[#F8D7DA] text-[#842029] text-[10px] font-bold">خطا: ${escapeHtml(t.mistakeTag)}</span>` : ""}
+              ${t.discipline ? `<span class="px-1.5 py-0.5 rounded bg-[#EAF2EF] text-[#1E3A34] text-[10px]">Disc: ${escapeHtml(t.discipline)}/10</span>` : ""}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${isOpen ? `<button type="button" data-close-trade="${t.id}" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-[#1E3A34] text-white">بستن معامله</button>` : ""}
+              <button type="button" data-edit-trade="${t.id}" class="text-xs font-bold text-[#1E3A34]">ویرایش</button>
+              <button type="button" data-del-trade="${t.id}" class="text-xs text-rose-500">حذف</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] opacity-80" dir="ltr">
+            ${t.entryPrice ? `<span>Entry: ${escapeHtml(t.entryPrice)} (${escapeHtml(t.entryTime || "-")})</span>` : ""}
+            ${t.sl ? `<span>SL: ${escapeHtml(t.sl)}</span>` : ""}
+            ${t.tp ? `<span>TP: ${escapeHtml(t.tp)}</span>` : ""}
+            ${t.size ? `<span>Size: ${escapeHtml(t.size)}</span>` : ""}
+            ${t.plannedRR ? `<span>Plan R:R: ${escapeHtml(t.plannedRR)}</span>` : ""}
+            ${t.realizedRR ? `<span>Real R:R: ${escapeHtml(t.realizedRR)}</span>` : ""}
+            ${t.exitPrice ? `<span>Exit: ${escapeHtml(t.exitPrice)} (${escapeHtml(t.exitTime || "-")})</span>` : ""}
+            ${t.balChange ? `<span>Bal Δ: ${escapeHtml(t.balChange)}</span>` : ""}
+            ${t.mae ? `<span>MAE: ${escapeHtml(t.mae)}</span>` : ""}
+            ${t.mfe ? `<span>MFE: ${escapeHtml(t.mfe)}</span>` : ""}
+            ${t.strategy ? `<span>Strat: ${escapeHtml(t.strategy)}</span>` : ""}
+          </div>
+          ${(t.feeling || t.note) ? `<div class="text-xs opacity-85">${t.feeling ? `<span class="font-bold ml-2">احساس: ${escapeHtml(t.feeling)}</span>` : ""}${escapeHtml(t.note || "")}</div>` : ""}
+        </div>`;
+      };
+
+      const openWrap = document.getElementById("openTradesWrap");
+      const openListEl = document.getElementById("openTradeList");
+      if (openWrap && openListEl) {
+        openWrap.classList.toggle("hidden", openTrades.length === 0);
+        openListEl.innerHTML = openTrades.map((t, i) => renderTradeCard(t, i + 1, true)).join("");
+      }
+
+      const listEl = document.getElementById("tradeList");
+      if (!closedTrades.length) {
+        listEl.innerHTML = `<div class="card-surface bg-white rounded-2xl p-6 text-center text-xs opacity-60 border border-gray-200">معامله بسته‌شده‌ای مطابق فیلتر یافت نشد.</div>`;
+      } else {
+        listEl.innerHTML = closedTrades.slice().reverse().map((t, revIdx) => renderTradeCard(t, closedTrades.length - revIdx, false)).join("");
+      }
+
+      // Breakdown tables
+      const byPair = {}, byDay = {}, byStrat = {};
       mTrades.forEach(t => {
         const pr = t.pair || "Other";
         if (!byPair[pr]) byPair[pr] = { cnt: 0, win: 0, wl: 0, pnl: 0 };
@@ -1354,8 +2548,11 @@
         byDay[wd].cnt++; byDay[wd].pnl += parseFloat(t.pnl) || 0;
         if (t.outcome === "Win") { byDay[wd].win++; byDay[wd].wl++; }
         if (t.outcome === "Loss") { byDay[wd].wl++; }
-      });
 
+        const st = t.strategy || "Unspecified";
+        if (!byStrat[st]) byStrat[st] = 0;
+        byStrat[st] += parseFloat(t.pnl) || 0;
+      });
       document.getElementById("tradeByPairBody").innerHTML = Object.keys(byPair).map(k => {
         const b = byPair[k];
         const wr = b.wl ? (b.win / b.wl) * 100 : 0;
@@ -1368,27 +2565,277 @@
         return `<tr><td class="p-2 font-bold" dir="ltr">${k}</td><td class="p-2">${b.cnt}</td><td class="p-2">${wr.toFixed(0)}%</td><td class="p-2 font-bold" dir="ltr">$${b.pnl.toFixed(2)}</td></tr>`;
       }).join("") || `<tr><td colspan="4" class="p-3 text-center opacity-50">داده‌ای نیست</td></tr>`;
 
-      const listEl = document.getElementById("tradeList");
-      if (!mTrades.length) {
-        listEl.innerHTML = `<div class="card-surface bg-white rounded-2xl p-6 text-center text-xs opacity-60 border border-gray-200">هنوز گزارشی در این ماه ثبت نشده است.</div>`;
-        return;
+      // 6. Weekend Review + 7 Analytics Charts (only render charts when analytics sub-tab is active)
+      if (activeTrSub === "analytics") {
+        renderTradingAnalytics(mTrades, byPair, byDay, byStrat);
       }
-      listEl.innerHTML = mTrades.slice().reverse().map(t => {
-        const badgeCls = t.outcome === "Win" ? "bg-[#D1E7DD] text-[#0F5132]" : t.outcome === "Loss" ? "bg-[#F8D7DA] text-[#842029]" : "bg-[#FFF3CD] text-[#664D03]";
-        return `<div class="card-surface bg-white rounded-2xl p-3.5 shadow-sm border border-gray-200 flex items-start justify-between gap-3">
-          <div class="space-y-1 min-w-0">
-            <div class="flex flex-wrap items-center gap-2 text-xs" dir="ltr">
-              <span class="font-bold">${escapeHtml(t.date)}</span>
-              <span class="px-2 py-0.5 rounded bg-[#EAF2EF] text-[#1E3A34] font-semibold">${escapeHtml(t.focus)}</span>
-              ${t.pair ? `<span class="font-bold">${escapeHtml(t.pair)} (${escapeHtml(t.dir)})</span>` : ""}
-              <span class="px-2 py-0.5 rounded font-bold ${badgeCls}">${escapeHtml(t.outcome)}</span>
-              ${t.pnl !== "" ? `<span class="font-bold">$${Number(t.pnl).toFixed(2)}</span>` : ""}
-            </div>
-            ${t.note ? `<p class="text-xs opacity-80">${escapeHtml(t.note)}</p>` : ""}
-          </div>
-          <button type="button" data-del-trade="${t.id}" class="text-xs text-rose-500 shrink-0">حذف</button>
-        </div>`;
-      }).join("");
+    }
+
+    function renderTradingAnalytics(mTrades, byPair, byDay, byStrat) {
+      const mDays = getMonthDays(state.currentMonth);
+      const wkSel = Number(document.getElementById("trWeekendWeekSel").value || 1);
+      const wkDays = mDays.filter(d => d.week === wkSel);
+      let wkProcSum = 0, wkProcN = 0, wkRew = 0, wkPen = 0, wkBreaks = 0, wkTradesCnt = 0;
+      wkDays.forEach(d => {
+        const ps = computeDailyProcessScore(d.iso);
+        if (ps.total > 0) { wkProcSum += ps.total; wkProcN++; }
+        const rp = computeDailyRP(d.iso);
+        wkRew += rp.rewardTotal; wkPen += rp.penaltyCapped;
+        const dt = mTrades.filter(t => t.date === d.iso);
+        wkTradesCnt += dt.length;
+        wkBreaks += dt.filter(t => t.rule === "No").length;
+      });
+      document.getElementById("wkTrProcess").textContent = `${wkProcN ? (wkProcSum / wkProcN).toFixed(0) : 0}%`;
+      document.getElementById("wkTrReward").textContent = `+${wkRew}`;
+      document.getElementById("wkTrPenalty").textContent = `${wkPen}`;
+      document.getElementById("wkTrBreakRate").textContent = `${wkTradesCnt ? ((wkBreaks / wkTradesCnt) * 100).toFixed(0) : 0}%`;
+
+      const ts = ensureTradingSystem();
+      const wkKey = `${state.currentMonth}::${wkSel}`;
+      const wRev = ts.weekendReviews[wkKey] || {};
+      document.getElementById("wkTrSysNotes").value = wRev.sysNotes || "";
+      document.getElementById("wkTrStrengthWeak").value = wRev.strengthWeak || "";
+
+      // Chart 1: Equity Curve
+      const sortedTrades = mTrades.slice().sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+      let cum = 0;
+      const eqLabels = [], eqData = [];
+      sortedTrades.forEach((t, i) => {
+        cum += parseFloat(t.pnl) || 0;
+        eqLabels.push(`#${i + 1} ${t.date.slice(5)}`);
+        eqData.push(Number(cum.toFixed(2)));
+      });
+      drawChart("chartTrEquity", "line", eqLabels.length ? eqLabels : ["-"], [{ label: "Equity ($)", data: eqData.length ? eqData : [0], borderColor: "#1E3A34", backgroundColor: "rgba(30,58,52,0.12)", fill: true, tension: 0.3 }]);
+
+      // Chart 2: Daily Process Score
+      const dayLabels = mDays.map(d => String(d.day));
+      const procData = mDays.map(d => computeDailyProcessScore(d.iso).total);
+      drawChart("chartTrProcess", "line", dayLabels, [
+        { label: "Process Score", data: procData, borderColor: "#3D6B5E", tension: 0.3 },
+        { label: "Target 90", data: mDays.map(() => 90), borderColor: "#C89B3C", borderDash: [5, 5], pointRadius: 0 }
+      ], { scales: { y: { min: 0, max: 100 } } });
+
+      // Chart 3: Daily Reward vs Punishment
+      const rewArr = mDays.map(d => computeDailyRP(d.iso).rewardTotal);
+      const penArr = mDays.map(d => computeDailyRP(d.iso).penaltyCapped);
+      drawChart("chartTrRP", "bar", dayLabels, [
+        { label: "Reward (+)", data: rewArr, backgroundColor: "#198754" },
+        { label: "Punishment (-)", data: penArr, backgroundColor: "#DC3545" }
+      ]);
+
+      // Chart 4: Avg Phase Scores
+      let pPre = 0, pLive = 0, pPost = 0, pN = 0;
+      mDays.forEach(d => {
+        const ps = computeDailyProcessScore(d.iso);
+        if (ps.total > 0) { pPre += ps.pre; pLive += ps.live; pPost += ps.post; pN++; }
+      });
+      drawChart("chartTrPhases", "bar", ["قبل بازار (20)", "حین بازار (50)", "بعد بازار (30)"], [{
+        label: "میانگین امتیاز",
+        data: pN ? [Number((pPre / pN).toFixed(1)), Number((pLive / pN).toFixed(1)), Number((pPost / pN).toFixed(1))] : [0, 0, 0],
+        backgroundColor: ["#3D6B5E", "#1E3A34", "#C89B3C"]
+      }]);
+
+      // Chart 5: Win/Loss/BE Doughnut
+      const wCnt = mTrades.filter(t => t.outcome === "Win").length;
+      const lCnt = mTrades.filter(t => t.outcome === "Loss").length;
+      const bCnt = mTrades.filter(t => t.outcome === "Breakeven").length;
+      drawChart("chartTrOutcome", "doughnut", ["Win", "Loss", "Breakeven"], [{
+        data: [wCnt, lCnt, bCnt],
+        backgroundColor: ["#198754", "#DC3545", "#C89B3C"]
+      }]);
+
+      // Chart 6: P&L by Pair
+      const pKeys = Object.keys(byPair);
+      drawChart("chartTrPairPnl", "bar", pKeys.length ? pKeys : ["-"], [{
+        label: "P&L ($)",
+        data: pKeys.length ? pKeys.map(k => Number(byPair[k].pnl.toFixed(2))) : [0],
+        backgroundColor: pKeys.map(k => byPair[k].pnl >= 0 ? "#198754" : "#DC3545")
+      }]);
+
+      // Chart 7: P&L by Strategy & Day
+      const sdLabels = [...Object.keys(byStrat).map(s => "Strat: " + s), ...Object.keys(byDay)];
+      const sdData = [...Object.keys(byStrat).map(s => Number(byStrat[s].toFixed(2))), ...Object.keys(byDay).map(d => Number(byDay[d].pnl.toFixed(2)))];
+      drawChart("chartTrStratDay", "bar", sdLabels.length ? sdLabels : ["-"], [{
+        label: "P&L ($)",
+        data: sdData.length ? sdData : [0],
+        backgroundColor: sdData.map(v => v >= 0 ? "#3D6B5E" : "#B94A48")
+      }]);
+
+      // Pro Metrics (Profit Factor, Expectancy, Avg Win/Loss, Largest Win/Loss, Max Drawdown %)
+      const startBal = Number(ts.settings.startingBalance) || 1000;
+      const pnls = sortedTrades.map(t => parseFloat(t.pnl) || 0);
+      const wins = pnls.filter(v => v > 0);
+      const losses = pnls.filter(v => v < 0);
+      const grossWin = wins.reduce((a, b) => a + b, 0);
+      const grossLoss = Math.abs(losses.reduce((a, b) => a + b, 0));
+      const pf = grossLoss > 0 ? grossWin / grossLoss : (grossWin > 0 ? 99 : 0);
+      const avgWin = wins.length ? grossWin / wins.length : 0;
+      const avgLoss = losses.length ? grossLoss / losses.length : 0;
+      const exp = pnls.length ? pnls.reduce((a, b) => a + b, 0) / pnls.length : 0;
+      const bigW = wins.length ? Math.max(...wins) : 0;
+      const bigL = losses.length ? Math.min(...losses) : 0;
+
+      let peak = startBal, runBal = startBal, maxDD = 0;
+      const ddLabels = [], ddData = [];
+      sortedTrades.forEach((t, i) => {
+        runBal += parseFloat(t.pnl) || 0;
+        if (runBal > peak) peak = runBal;
+        const ddPct = peak > 0 ? ((peak - runBal) / peak) * 100 : 0;
+        if (ddPct > maxDD) maxDD = ddPct;
+        ddLabels.push(`#${i+1}`);
+        ddData.push(-Number(ddPct.toFixed(2)));
+      });
+      document.getElementById("proPF").textContent = pf.toFixed(2);
+      document.getElementById("proExp").textContent = `$${exp.toFixed(2)}`;
+      document.getElementById("proAvgW").textContent = `$${avgWin.toFixed(0)}`;
+      document.getElementById("proAvgL").textContent = `-$${avgLoss.toFixed(0)}`;
+      document.getElementById("proBigW").textContent = `$${bigW.toFixed(0)}`;
+      document.getElementById("proBigL").textContent = `$${bigL.toFixed(0)}`;
+      document.getElementById("proMaxDD").textContent = `${maxDD.toFixed(1)}%`;
+
+      // Max Weekly Loss = 5% Bar
+      const maxWkPct = Number(ts.settings.maxWeeklyLossPct) || 5;
+      const wkLossCapLbl = document.getElementById("wkMaxLossCapLbl");
+      if (wkLossCapLbl) wkLossCapLbl.textContent = maxWkPct;
+      let wkPnlSum = 0;
+      wkDays.forEach(d => { wkPnlSum += mTrades.filter(t => t.date === d.iso).reduce((a, t) => a + (parseFloat(t.pnl) || 0), 0); });
+      const wkLossPct = wkPnlSum < 0 ? (Math.abs(wkPnlSum) / startBal) * 100 : 0;
+      const wkBar = document.getElementById("wkMaxLossBar");
+      const wkSt = document.getElementById("wkMaxLossStatus");
+      const wkWarn = document.getElementById("wkMaxLossWarn");
+      if (wkBar) {
+        wkBar.style.width = `${Math.min(100, (wkLossPct / maxWkPct) * 100)}%`;
+        wkBar.className = "h-2.5 rounded-full transition-all " + (wkLossPct >= maxWkPct * 0.8 ? "bg-[#DC3545]" : wkLossPct >= maxWkPct * 0.5 ? "bg-[#C89B3C]" : "bg-[#198754]");
+      }
+      if (wkSt) {
+        wkSt.textContent = `${wkLossPct.toFixed(2)}% / ${maxWkPct.toFixed(1)}%`;
+        wkSt.className = "font-bold px-2.5 py-0.5 rounded-full " + (wkLossPct >= maxWkPct * 0.8 ? "bg-[#F8D7DA] text-[#842029]" : "bg-[#D1E7DD] text-[#0F5132]");
+      }
+      if (wkWarn) wkWarn.classList.toggle("hidden", wkLossPct < maxWkPct * 0.8);
+
+      // Week-over-Week Comparison
+      const prevWkDays = mDays.filter(d => d.week === wkSel - 1);
+      const getWkAgg = (daysArr) => {
+        let pS = 0, pN = 0, tr = [], brk = 0;
+        daysArr.forEach(d => {
+          const ps = computeDailyProcessScore(d.iso);
+          if (ps.total > 0) { pS += ps.total; pN++; }
+          const dt = mTrades.filter(t => t.date === d.iso);
+          tr.push(...dt);
+          brk += dt.filter(t => t.rule === "No").length;
+        });
+        const w = tr.filter(t => t.outcome === "Win").length;
+        const wl = tr.filter(t => t.outcome === "Win" || t.outcome === "Loss").length;
+        const pnl = tr.reduce((a, t) => a + (parseFloat(t.pnl) || 0), 0);
+        return { proc: pN ? pS/pN : 0, wr: wl ? (w/wl)*100 : 0, brkRate: tr.length ? (brk/tr.length)*100 : 0, pnl };
+      };
+      const curAgg = getWkAgg(wkDays);
+      const prvAgg = getWkAgg(prevWkDays);
+      const deltaTag = (c, p, invert) => {
+        if (!prevWkDays.length) return `<span class="text-[10px] opacity-50">هفته قبل ندارد</span>`;
+        const d = c - p;
+        const good = invert ? d <= 0 : d >= 0;
+        return `<span class="text-[10px] font-bold ${good ? "text-[#0F5132]" : "text-[#842029]"}" dir="ltr">${d >= 0 ? "▲ +" : "▼ "}${d.toFixed(1)}</span>`;
+      };
+      const wowEl = document.getElementById("wkWoWGrid");
+      if (wowEl) {
+        wowEl.innerHTML = [
+          `<div class="p-2 rounded-xl bg-[#FAF8F5] border border-gray-200"><div class="text-[10px] opacity-70">Win Rate</div><div class="font-bold">${curAgg.wr.toFixed(1)}%</div>${deltaTag(curAgg.wr, prvAgg.wr, false)}</div>`,
+          `<div class="p-2 rounded-xl bg-[#FAF8F5] border border-gray-200"><div class="text-[10px] opacity-70">Process Score</div><div class="font-bold">${curAgg.proc.toFixed(0)}</div>${deltaTag(curAgg.proc, prvAgg.proc, false)}</div>`,
+          `<div class="p-2 rounded-xl bg-[#FAF8F5] border border-gray-200"><div class="text-[10px] opacity-70">Rule Break Rate</div><div class="font-bold">${curAgg.brkRate.toFixed(1)}%</div>${deltaTag(curAgg.brkRate, prvAgg.brkRate, true)}</div>`,
+          `<div class="p-2 rounded-xl bg-[#FAF8F5] border border-gray-200"><div class="text-[10px] opacity-70">Net P&L ($)</div><div class="font-bold" dir="ltr">$${curAgg.pnl.toFixed(0)}</div>${deltaTag(curAgg.pnl, prvAgg.pnl, false)}</div>`
+        ].join("");
+      }
+
+      // Chart 8: Drawdown Chart
+      drawChart("chartTrDrawdown", "line", ddLabels.length ? ddLabels : ["-"], [{
+        label: "Drawdown (%)", data: ddData.length ? ddData : [0], borderColor: "#DC3545", backgroundColor: "rgba(220,53,69,0.15)", fill: true, tension: 0.25
+      }]);
+
+      // Chart 9: Process Score vs Daily P&L (Scatter Plot)
+      const scatPts = mDays.map(d => {
+        const ps = computeDailyProcessScore(d.iso).total;
+        const pnl = mTrades.filter(t => t.date === d.iso).reduce((a, t) => a + (parseFloat(t.pnl) || 0), 0);
+        return (ps > 0 || pnl !== 0) ? { x: ps, y: Number(pnl.toFixed(2)) } : null;
+      }).filter(Boolean);
+      drawChart("chartTrScatter", "scatter", [], [{
+        label: "Process Score vs P&L ($)",
+        data: scatPts.length ? scatPts : [{ x: 0, y: 0 }],
+        backgroundColor: "#1E3A34",
+        pointRadius: 5
+      }], { scales: { x: { title: { display: true, text: "Process Score" }, min: 0, max: 100 }, y: { title: { display: true, text: "P&L ($)" } } } });
+
+      // Chart 10: Planned R:R vs Realized R:R
+      const rrTrades = sortedTrades.filter(t => parseRRNumber(t.plannedRR) !== null || parseRRNumber(t.realizedRR) !== null).slice(-12);
+      drawChart("chartTrRRCompare", "bar", rrTrades.length ? rrTrades.map((_, i) => `#${i+1}`) : ["-"], [
+        { label: "Planned R:R", data: rrTrades.length ? rrTrades.map(t => parseRRNumber(t.plannedRR) || 0) : [0], backgroundColor: "#3D6B5E" },
+        { label: "Realized R:R", data: rrTrades.length ? rrTrades.map(t => parseRRNumber(t.realizedRR) || 0) : [0], backgroundColor: "#C89B3C" }
+      ]);
+
+      // Chart 11: Cost of Mistakes ($)
+      const misMap = {};
+      mTrades.forEach(t => {
+        if (t.mistakeTag) {
+          misMap[t.mistakeTag] = (misMap[t.mistakeTag] || 0) + (parseFloat(t.pnl) || 0);
+        }
+      });
+      const misKeys = Object.keys(misMap);
+      drawChart("chartTrMistakes", "bar", misKeys.length ? misKeys : ["بدون اشتباه ثبت‌شده"], [{
+        label: "P&L / Cost ($)", data: misKeys.length ? misKeys.map(k => Number(misMap[k].toFixed(2))) : [0],
+        backgroundColor: misKeys.length ? misKeys.map(k => misMap[k] < 0 ? "#DC3545" : "#C89B3C") : ["#198754"]
+      }]);
+
+      // Chart 12: P&L by Setup Grade
+      const gradeOrder = ["A+", "A", "B", "No Setup"];
+      const gradeMap = { "A+": 0, "A": 0, "B": 0, "No Setup": 0 };
+      mTrades.forEach(t => {
+        const g = gradeMap[t.setupGrade] !== undefined ? t.setupGrade : "No Setup";
+        gradeMap[g] += parseFloat(t.pnl) || 0;
+      });
+      drawChart("chartTrSetupGrade", "bar", gradeOrder, [{
+        label: "P&L ($)", data: gradeOrder.map(g => Number(gradeMap[g].toFixed(2))),
+        backgroundColor: ["#198754", "#3D6B5E", "#C89B3C", "#DC3545"]
+      }]);
+
+      // Chart 13: Exit Reason Doughnut
+      const erKeys = ["TP", "SL", "Self", "Breakeven"];
+      const erCounts = erKeys.map(k => mTrades.filter(t => t.exitReason === k).length);
+      drawChart("chartTrExitReason", "doughnut", erKeys, [{
+        data: erCounts.some(v => v > 0) ? erCounts : [1, 0, 0, 0],
+        backgroundColor: ["#198754", "#DC3545", "#C89B3C", "#6c757d"]
+      }]);
+
+      // Heatmap: Entry Hour × Day of Week
+      const hmDays = ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"];
+      const hmHours = ["00-04", "04-08", "08-12", "12-16", "16-20", "20-24"];
+      const hmGrid = {};
+      mTrades.forEach(t => {
+        if (!t.date || !t.entryTime) return;
+        const wd = DAY_NAMES[new Date(t.date + "T00:00:00").getDay()];
+        const hr = parseInt(t.entryTime.split(":")[0], 10);
+        if (isNaN(hr)) return;
+        const bucket = hmHours[Math.min(5, Math.floor(hr / 4))];
+        const k = `${wd}::${bucket}`;
+        hmGrid[k] = (hmGrid[k] || 0) + (parseFloat(t.pnl) || 0);
+      });
+      const hmEl = document.getElementById("trHeatmapGrid");
+      if (hmEl) {
+        let th = `<table class="w-full text-[11px] text-center border-collapse"><thead><tr><th class="p-1.5 border border-gray-200 bg-[#EAF2EF]">ساعت / روز</th>${hmDays.map(d => `<th class="p-1.5 border border-gray-200 bg-[#EAF2EF]">${d}</th>`).join("")}</tr></thead><tbody>`;
+        hmHours.forEach(hb => {
+          th += `<tr><td class="p-1.5 font-bold border border-gray-200 bg-[#FAF8F5]" dir="ltr">${hb}</td>`;
+          hmDays.forEach(d => {
+            const v = hmGrid[`${d}::${hb}`];
+            let bg = "bg-white text-gray-400";
+            if (v !== undefined) {
+              bg = v > 0 ? "bg-[#D1E7DD] text-[#0F5132] font-bold" : v < 0 ? "bg-[#F8D7DA] text-[#842029] font-bold" : "bg-gray-100 text-gray-600";
+            }
+            th += `<td class="p-1.5 border border-gray-200 ${bg}" dir="ltr">${v !== undefined ? (v>=0?"+":"") + "$" + v.toFixed(0) : "—"}</td>`;
+          });
+          th += `</tr>`;
+        });
+        th += `</tbody></table>`;
+        hmEl.innerHTML = th;
+      }
     }
 
     function renderReviews() {
@@ -1581,6 +3028,12 @@
         if (syncedProfState.reviews && typeof syncedProfState.reviews === "object") prof.reviews = { ...prof.reviews, ...syncedProfState.reviews };
         if (Array.isArray(syncedProfState.deadlines) && syncedProfState.deadlines.length) prof.deadlines = syncedProfState.deadlines;
         if (Array.isArray(syncedProfState.trades) && syncedProfState.trades.length) prof.trades = syncedProfState.trades;
+        if (syncedProfState.tradingSystem && typeof syncedProfState.tradingSystem === "object") {
+          prof.tradingSystem = {
+            ...(prof.tradingSystem || {}),
+            ...syncedProfState.tradingSystem
+          };
+        }
       }
       if (sheetPkg) {
         (sheetPkg.habitData || []).forEach(row => {
@@ -1624,18 +3077,7 @@
       }
     }
 
-    // Event Delegation & Touch Swipe
-    let touchStartX = 0;
-    document.getElementById("tab-today").addEventListener("touchstart", e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
-    document.getElementById("tab-today").addEventListener("touchend", e => {
-      const dx = e.changedTouches[0].screenX - touchStartX;
-      if (Math.abs(dx) < 60) return;
-      const days = getMonthDays(state.currentMonth);
-      const idx = days.findIndex(d => d.iso === state.selectedDate);
-      if (idx === -1) return;
-      const nextIdx = dx > 0 ? Math.max(0, idx - 1) : Math.min(days.length - 1, idx + 1);
-      if (nextIdx !== idx) { state.selectedDate = days[nextIdx].iso; saveState(); renderToday(); }
-    }, { passive: true });
+    // Event Delegation (swipe-to-change-day removed per user request)
 
     document.addEventListener("click", (e) => {
       const profBtn = e.target.closest("[data-profile]");
@@ -1861,23 +3303,57 @@
 
     document.getElementById("tradeForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      curProfile().trades.push({
-        id: String(Date.now()),
+      autoCalcTradeFormRR();
+      const payload = {
+        id: editingTradeId || String(Date.now()),
         date: document.getElementById("tDate").value,
         focus: document.getElementById("tFocus").value,
         hours: document.getElementById("tHours").value,
         pair: document.getElementById("tPair").value.trim(),
         dir: document.getElementById("tDir").value,
+        entryTime: document.getElementById("tEntryTime").value,
+        entryPrice: document.getElementById("tEntryPrice").value,
+        sl: document.getElementById("tSL").value,
+        tp: document.getElementById("tTP").value,
+        size: document.getElementById("tSize").value.trim(),
+        plannedRR: document.getElementById("tPlannedRR").value.trim(),
+        exitTime: document.getElementById("tExitTime").value,
+        exitPrice: document.getElementById("tExitPrice").value,
+        exitReason: document.getElementById("tExitReason").value,
+        realizedRR: document.getElementById("tRealizedRR").value.trim(),
         pnl: document.getElementById("tPnl").value,
+        balChange: document.getElementById("tBalChange").value.trim(),
+        mae: document.getElementById("tMAE").value,
+        mfe: document.getElementById("tMFE").value,
+        feeling: document.getElementById("tFeeling").value.trim(),
+        discipline: document.getElementById("tDiscipline").value,
+        strategy: document.getElementById("tStrategy").value.trim(),
+        setupGrade: document.getElementById("tSetupGrade").value,
+        mistakeTag: document.getElementById("tMistakeTag").value,
         outcome: document.getElementById("tOutcome").value,
         rule: document.getElementById("tRule").value,
-        note: document.getElementById("tNote").value.trim()
+        note: document.getElementById("tNote").value.trim(),
+        submittedAt: Date.now()
+      };
+      const wasEditing = Boolean(editingTradeId);
+      if (editingTradeId) {
+        const idx = curProfile().trades.findIndex(t => t.id === editingTradeId);
+        if (idx >= 0) curProfile().trades[idx] = payload;
+        editingTradeId = null;
+        document.getElementById("tradeFormTitle").textContent = "ثبت معامله جدید (۱۹ فیلد کامل + MAE/MFE و خطا)";
+        document.getElementById("btnSubmitTrade").textContent = "ثبت معامله";
+        document.getElementById("btnCancelEditTrade").classList.add("hidden");
+      } else {
+        curProfile().trades.push(payload);
+      }
+      ["tHours","tPair","tEntryPrice","tSL","tTP","tSize","tPlannedRR","tExitPrice","tRealizedRR","tPnl","tBalChange","tMAE","tMFE","tFeeling","tDiscipline","tStrategy","tNote"].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = "";
       });
-      document.getElementById("tHours").value = "";
-      document.getElementById("tPair").value = "";
-      document.getElementById("tPnl").value = "";
-      document.getElementById("tNote").value = "";
-      saveState(); renderJournal(); showToast("گزارش ثبت شد");
+      document.getElementById("tMistakeTag").value = "";
+      saveState();
+      if (!wasEditing && payload.focus === "Trade" && payload.exitPrice) startRestTimerAuto();
+      renderJournal();
+      showToast(wasEditing ? "تغییرات معامله ذخیره شد" : "معامله ثبت شد!");
     });
 
     document.addEventListener("input", (e) => {
@@ -1926,6 +3402,369 @@
     applyTheme();
     updateMonthHeader();
     switchTab(state.activeTab || "today");
+  
+// Trading System Event Listeners
+    document.addEventListener("click", (e) => {
+      const subBtn = e.target.closest(".tr-sub-btn");
+      if (subBtn) {
+        activeTrSub = subBtn.dataset.trSub;
+        renderJournal();
+        return;
+      }
+      const slotBtn = e.target.closest(".tr-slot-btn");
+      if (slotBtn) {
+        activeTrSlot = slotBtn.dataset.trSlot;
+        renderJournal();
+        return;
+      }
+
+      if (e.target.closest("#btnAddCustomRule")) {
+        document.getElementById("trCustomRuleForm").classList.toggle("hidden");
+        return;
+      }
+      if (e.target.closest("#btnSaveCustomRule")) {
+        const txt = document.getElementById("trNewRuleText").value.trim();
+        const cat = document.getElementById("trNewRuleCat").value;
+        if (!txt) return;
+        const ts = ensureTradingSystem();
+        ts.customRules.push({ txt: `${getAllTrRules().length + 1}. ${txt}`, cat });
+        document.getElementById("trNewRuleText").value = "";
+        document.getElementById("trCustomRuleForm").classList.add("hidden");
+        saveState(); renderJournal(); showToast("قانون شخصی اضافه شد");
+        return;
+      }
+      const delCR = e.target.closest("[data-del-custom-rule]");
+      if (delCR) {
+        const ts = ensureTradingSystem();
+        ts.customRules.splice(Number(delCR.dataset.delCustomRule), 1);
+        saveState(); renderJournal(); showToast("قانون شخصی حذف شد");
+        return;
+      }
+      const violBtn = e.target.closest("[data-viol-idx]");
+      if (violBtn) {
+        const dayIso = getTrDayIso();
+        const ts = ensureTradingSystem();
+        if (!ts.ruleViolations[dayIso]) ts.ruleViolations[dayIso] = {};
+        const idx = violBtn.dataset.violIdx;
+        const cur = ts.ruleViolations[dayIso][idx] || {};
+        ts.ruleViolations[dayIso][idx] = { violated: !cur.violated, reason: cur.reason || "" };
+        saveState(); renderJournal();
+        return;
+      }
+      if (e.target.closest("#btnReadTimerToggle")) {
+        const btn = document.getElementById("btnReadTimerToggle");
+        if (_readTimerInt) {
+          clearInterval(_readTimerInt); _readTimerInt = null; btn.textContent = "ادامه";
+        } else {
+          btn.textContent = "توقف";
+          _readTimerInt = setInterval(() => {
+            _readSecLeft = Math.max(0, _readSecLeft - 1);
+            document.getElementById("trReadTimerDisplay").textContent = fmtMMSS(_readSecLeft);
+            if (_readSecLeft === 0) { clearInterval(_readTimerInt); _readTimerInt = null; btn.textContent = "شروع"; showToast("زمان روخوانی قوانین تمام شد!"); }
+          }, 1000);
+        }
+        return;
+      }
+      if (e.target.closest("#btnReadTimerReset")) {
+        clearInterval(_readTimerInt); _readTimerInt = null; _readSecLeft = 120;
+        document.getElementById("trReadTimerDisplay").textContent = "02:00";
+        document.getElementById("btnReadTimerToggle").textContent = "شروع";
+        return;
+      }
+      if (e.target.closest("#btnRestTimerToggle")) {
+        const btn = document.getElementById("btnRestTimerToggle");
+        if (_restTimerInt) {
+          clearInterval(_restTimerInt); _restTimerInt = null; btn.textContent = "ادامه";
+        } else {
+          btn.textContent = "توقف";
+          _restTimerInt = setInterval(() => {
+            _restSecLeft = Math.max(0, _restSecLeft - 1);
+            document.getElementById("trRestTimerDisplay").textContent = fmtMMSS(_restSecLeft);
+            if (_restSecLeft === 0) { clearInterval(_restTimerInt); _restTimerInt = null; btn.textContent = "شروع"; showToast("۳۰ دقیقه استراحت تمام شد!"); }
+          }, 1000);
+        }
+        return;
+      }
+      if (e.target.closest("#btnRestTimerReset")) {
+        clearInterval(_restTimerInt); _restTimerInt = null; _restSecLeft = 1800;
+        document.getElementById("trRestTimerDisplay").textContent = "30:00";
+        document.getElementById("btnRestTimerToggle").textContent = "شروع";
+        return;
+      }
+      if (e.target.closest("#btnCopySlotToJournal")) {
+        const dayIso = getTrDayIso();
+        const slot = getSlotData(dayIso, activeTrSlot);
+        const selSetups = TR_SETUPS.map((s, i) => slot.setups[i] ? `S${i+1}` : null).filter(Boolean);
+        const selSec = TR_SECONDARY.map((s, i) => slot.secondaries[i] ? s.replace(/^\d+\.\s*/, "") : null).filter(Boolean);
+        const calc = updatePositionCalc();
+        activeTrSub = "journal";
+        renderJournal();
+        if (calc.entry) document.getElementById("tEntryPrice").value = calc.entry;
+        if (calc.sl) document.getElementById("tSL").value = calc.sl;
+        if (calc.tp) document.getElementById("tTP").value = calc.tp;
+        if (calc.size > 0) document.getElementById("tSize").value = calc.size.toFixed(4);
+        if (calc.rr > 0) document.getElementById("tPlannedRR").value = `1:${calc.rr.toFixed(2)}`;
+        const stratStr = [...selSetups, ...selSec].join(" + ");
+        if (stratStr) document.getElementById("tStrategy").value = stratStr;
+        const gSel = document.getElementById("tSetupGrade");
+        if (gSel) gSel.value = selSetups.length === 5 && selSec.length >= 3 ? "A+" : selSetups.length === 5 && selSec.length >= 1 ? "A" : selSetups.length >= 3 ? "B" : "No Setup";
+        autoCalcTradeFormRR();
+        showToast("اطلاعات اسلات و ماشین‌حساب به فرم ژورنال منتقل شد");
+        return;
+      }
+      if (e.target.closest("#btnNoTradeReward15") || e.target.closest("#btnNoTradeReward10")) {
+        const is15 = Boolean(e.target.closest("#btnNoTradeReward15"));
+        const dayIso = getTrDayIso();
+        const ts = ensureTradingSystem();
+        const slot = getSlotData(dayIso, activeTrSlot);
+        if (!ts.rpManual[dayIso]) ts.rpManual[dayIso] = {};
+        ts.rpManual[dayIso][is15 ? "r11" : "r10"] = is15 ? 15 : 10;
+        ts.noTradeLog.push({
+          date: dayIso,
+          reason: is15 ? "ستاپ ناقص بود / جلوی خودمو گرفتم" : "ستاپ نبود و وارد نشدم",
+          setupCnt: Object.values(slot.setups || {}).filter(Boolean).length,
+          secCnt: Object.values(slot.secondaries || {}).filter(Boolean).length,
+          points: is15 ? 15 : 10
+        });
+        saveState(); renderJournal(); showToast(`پاداش +${is15 ? 15 : 10} در تب Reward ثبت شد!`);
+        return;
+      }
+      if (e.target.closest("#btnRulesAllDone")) {
+        const dayIso = getTrDayIso();
+        const ts = ensureTradingSystem();
+        ts.rulesDone[dayIso] = true;
+        if (!ts.rulesItems[dayIso]) ts.rulesItems[dayIso] = {};
+        getAllTrRules().forEach((_, idx) => { ts.rulesItems[dayIso][idx] = true; });
+        saveState(); renderJournal(); showToast("تمام ۱۸ قانون برای امروز تیک خورد ✓");
+        return;
+      }
+      if (e.target.closest("#btnCheckAllSlot")) {
+        const slotData = getSlotData(getTrDayIso(), activeTrSlot);
+        TR_CHECKLIST.forEach((_, idx) => { slotData.checks[idx] = true; });
+        saveState(); renderJournal(); showToast("چک‌لیست این اسلات کامل تیک خورد");
+        return;
+      }
+      if (e.target.closest("#btnResetSlot")) {
+        const ts = ensureTradingSystem();
+        const dayIso = getTrDayIso();
+        if (ts.checklists[dayIso]) ts.checklists[dayIso][activeTrSlot] = { checks: {}, setups: {}, secondaries: {} };
+        saveState(); renderJournal(); showToast("اسلات پاک شد");
+        return;
+      }
+      if (e.target.closest("#btnAutoFillProcess")) {
+        const dayIso = getTrDayIso();
+        const ts = ensureTradingSystem();
+        if (!ts.processScores[dayIso]) ts.processScores[dayIso] = {};
+        const ps = ts.processScores[dayIso];
+        const dayObj = getMonthDays(dayIso.slice(0, 7)).find(d => d.iso === dayIso);
+        const medKey = dayObj ? `${dayIso}::God::Meditation` : null;
+        if (medKey && curProfile().statuses[medKey] === "Done") ps.pre3 = 5;
+        if (ts.rulesDone[dayIso]) ps.pre2 = 5;
+        const slot1 = getSlotData(dayIso, "1");
+        if (Object.values(slot1.setups || {}).filter(Boolean).length >= 4) ps.live1 = 9;
+        if (Object.values(slot1.checks || {}).filter(Boolean).length >= 14) ps.live4 = 9;
+        const dayTrades = curProfile().trades.filter(t => t.date === dayIso && t.focus === "Trade");
+        if (dayTrades.length > 0 && dayTrades.length <= 3) ps.live6 = 8;
+        if (dayTrades.length > 0 && dayTrades.every(t => t.note)) { ps.post1 = 8; ps.post2 = 8; }
+        saveState(); renderJournal(); showToast("موارد قابل تشخیص Process Score پر شد");
+        return;
+      }
+    });
+
+    document.addEventListener("change", (e) => {
+      const dayIso = getTrDayIso();
+      const ts = ensureTradingSystem();
+      if (e.target.id === "trDayPicker") {
+        const tDateEl = document.getElementById("tDate");
+        if (tDateEl) tDateEl.value = e.target.value;
+        renderJournal();
+        return;
+      }
+      if (e.target.id === "trWeekendWeekSel") {
+        renderJournal();
+        return;
+      }
+      if (e.target.dataset.trRuleIdx !== undefined) {
+        if (!ts.rulesItems[dayIso]) ts.rulesItems[dayIso] = {};
+        ts.rulesItems[dayIso][e.target.dataset.trRuleIdx] = e.target.checked;
+        ts.rulesDone[dayIso] = getAllTrRules().every((_, idx) => Boolean(ts.rulesItems[dayIso][idx]));
+        saveState(); renderJournal();
+        return;
+      }
+      if (e.target.dataset.trChk !== undefined) {
+        getSlotData(dayIso, activeTrSlot).checks[e.target.dataset.trChk] = e.target.checked;
+        saveState(); renderJournal();
+        return;
+      }
+      if (e.target.dataset.trSetup !== undefined) {
+        getSlotData(dayIso, activeTrSlot).setups[e.target.dataset.trSetup] = e.target.checked;
+        saveState(); renderJournal();
+        return;
+      }
+      if (e.target.dataset.trSec !== undefined) {
+        getSlotData(dayIso, activeTrSlot).secondaries[e.target.dataset.trSec] = e.target.checked;
+        saveState(); renderJournal();
+        return;
+      }
+    });
+
+    document.addEventListener("input", (e) => {
+      const dayIso = getTrDayIso();
+      const ts = ensureTradingSystem();
+      if (e.target.id === "trAffirmInput") {
+        ts.affirmations[dayIso] = e.target.value;
+        if (!ts.processScores[dayIso]) ts.processScores[dayIso] = {};
+        if (e.target.value.trim()) ts.processScores[dayIso].pre4 = 5;
+        saveState();
+        return;
+      }
+      if (e.target.classList.contains("tr-viol-reason")) {
+        if (!ts.ruleViolations[dayIso]) ts.ruleViolations[dayIso] = {};
+        const idx = e.target.dataset.violReason;
+        ts.ruleViolations[dayIso][idx] = { violated: true, reason: e.target.value };
+        saveState();
+        return;
+      }
+      if (e.target.classList.contains("calc-inp")) {
+        updatePositionCalc();
+        return;
+      }
+      if (e.target.classList.contains("tr-rp-input")) {
+        if (!ts.rpManual[dayIso]) ts.rpManual[dayIso] = {};
+        const rpId = e.target.dataset.rpId;
+        ts.rpManual[dayIso][rpId] = e.target.value;
+        if (PENALTY_RULE_MAP[rpId] !== undefined && Number(e.target.value) < 0) {
+          if (!ts.ruleViolations[dayIso]) ts.ruleViolations[dayIso] = {};
+          const rIdx = PENALTY_RULE_MAP[rpId];
+          ts.ruleViolations[dayIso][rIdx] = { violated: true, reason: "لینک خودکار از جریمه " + rpId.toUpperCase() };
+        }
+        saveState();
+        const rp = computeDailyRP(dayIso);
+        document.getElementById("trRewardTotalBadge").textContent = `+${rp.rewardTotal}`;
+        document.getElementById("trPenaltyTotalBadge").textContent = `${rp.penaltyCapped} (خام: ${rp.penaltyRaw})`;
+        document.getElementById("jKpiRP").textContent = (rp.net >= 0 ? "+" : "") + rp.net;
+        return;
+      }
+      if (e.target.classList.contains("tr-ps-input")) {
+        if (!ts.processScores[dayIso]) ts.processScores[dayIso] = {};
+        ts.processScores[dayIso][e.target.dataset.psId] = e.target.value;
+        saveState();
+        const ps = computeDailyProcessScore(dayIso);
+        const _pb = document.getElementById("trProcessTotalBadge");
+        _pb.textContent = `${ps.total} / 100`;
+        _pb.className = "text-sm font-bold px-3 py-1 rounded-full text-white " + (ps.total >= 90 ? "bg-[#198754]" : ps.total >= 75 ? "bg-[#C89B3C]" : "bg-[#DC3545]");
+        document.getElementById("jKpiProcess").textContent = `${ps.total} / 100`;
+        return;
+      }
+      if (e.target.classList.contains("wk-tr-input")) {
+        const wkSel = Number(document.getElementById("trWeekendWeekSel").value || 1);
+        const wkKey = `${state.currentMonth}::${wkSel}`;
+        if (!ts.weekendReviews[wkKey]) ts.weekendReviews[wkKey] = {};
+        if (e.target.id === "wkTrSysNotes") ts.weekendReviews[wkKey].sysNotes = e.target.value;
+        if (e.target.id === "wkTrStrengthWeak") ts.weekendReviews[wkKey].strengthWeak = e.target.value;
+        saveState();
+        return;
+      }
+      if (e.target.classList.contains("tr-rr-calc")) {
+        autoCalcTradeFormRR();
+        return;
+      }
+      if (e.target.classList.contains("tr-filter-inp")) {
+        renderJournal();
+        return;
+      }
+      if (e.target.classList.contains("tr-setting-inp")) {
+        if (e.target.id === "trStartBalInput") ts.settings.startingBalance = parseFloat(e.target.value) || 0;
+        if (e.target.id === "setRiskPct") ts.settings.riskPct = parseFloat(e.target.value) || 1;
+        if (e.target.id === "setMaxWeeklyLoss") ts.settings.maxWeeklyLossPct = parseFloat(e.target.value) || 5;
+        if (e.target.id === "setMaxPenalty") ts.settings.maxPenalty = Math.min(-5, parseFloat(e.target.value) || -40);
+        if (e.target.id === "setTargetProcess") ts.settings.targetProcess = Math.max(50, Math.min(100, parseFloat(e.target.value) || 90));
+        saveState();
+        const lb = document.getElementById("trLiveBalance");
+        if (lb) lb.textContent = `$${getLiveAccountBalance().toFixed(2)}`;
+        autoCalcTradeFormRR();
+        return;
+      }
+    });
+
+    // Extra click & change listeners for v3 Trading upgrades
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("#btnExportTradeExcel")) { exportTradeJournalExcel(); return; }
+      if (e.target.closest("#btnExportTradePdf")) { exportTradeJournalPdfPrint(); return; }
+      if (e.target.closest("#btnToggleScoringSettings")) {
+        document.getElementById("trScoringSettingsDrawer")?.classList.toggle("hidden");
+        return;
+      }
+      if (e.target.closest("#btnPatientNoTradeDay")) {
+        const dayIso = getTrDayIso();
+        const ts = ensureTradingSystem();
+        if (!ts.rpManual[dayIso]) ts.rpManual[dayIso] = {};
+        ts.rpManual[dayIso].r10 = 10;
+        saveState(); renderJournal(); showToast("پاداش +10 روز بدون ترید (صبوری) ثبت شد!");
+        return;
+      }
+      const feelBtn = e.target.closest(".feel-tag-btn");
+      if (feelBtn) {
+        document.getElementById("tFeeling").value = feelBtn.dataset.feelTag;
+        return;
+      }
+      if (e.target.closest("#btnCancelEditTrade")) {
+        editingTradeId = null;
+        document.getElementById("tradeFormTitle").textContent = "ثبت معامله جدید (۱۹ فیلد کامل + MAE/MFE و خطا)";
+        document.getElementById("btnSubmitTrade").textContent = "ثبت معامله";
+        document.getElementById("btnCancelEditTrade").classList.add("hidden");
+        document.getElementById("tradeForm").reset();
+        return;
+      }
+      const editBtn = e.target.closest("[data-edit-trade]") || e.target.closest("[data-close-trade]");
+      if (editBtn) {
+        const id = editBtn.dataset.editTrade || editBtn.dataset.closeTrade;
+        const t = curProfile().trades.find(x => x.id === id);
+        if (!t) return;
+        editingTradeId = id;
+        const isClose = Boolean(editBtn.dataset.closeTrade);
+        document.getElementById("tDate").value = t.date || "";
+        document.getElementById("tFocus").value = t.focus || "Trade";
+        document.getElementById("tHours").value = t.hours || "";
+        document.getElementById("tPair").value = t.pair || "";
+        document.getElementById("tDir").value = t.dir || "Buy (Long)";
+        document.getElementById("tEntryTime").value = t.entryTime || "";
+        document.getElementById("tEntryPrice").value = t.entryPrice || "";
+        document.getElementById("tSL").value = t.sl || "";
+        document.getElementById("tTP").value = t.tp || "";
+        document.getElementById("tSize").value = t.size || "";
+        document.getElementById("tPlannedRR").value = t.plannedRR || "";
+        document.getElementById("tExitTime").value = t.exitTime || (isClose ? new Date().toTimeString().slice(0,5) : "");
+        document.getElementById("tExitPrice").value = t.exitPrice || "";
+        document.getElementById("tExitReason").value = t.exitReason || "";
+        document.getElementById("tRealizedRR").value = t.realizedRR || "";
+        document.getElementById("tPnl").value = t.pnl || "";
+        document.getElementById("tBalChange").value = t.balChange || "";
+        document.getElementById("tMAE").value = t.mae || "";
+        document.getElementById("tMFE").value = t.mfe || "";
+        document.getElementById("tFeeling").value = t.feeling || "";
+        document.getElementById("tDiscipline").value = t.discipline || "";
+        document.getElementById("tStrategy").value = t.strategy || "";
+        document.getElementById("tSetupGrade").value = t.setupGrade || "No Setup";
+        document.getElementById("tMistakeTag").value = t.mistakeTag || "";
+        document.getElementById("tOutcome").value = t.outcome || "Open";
+        document.getElementById("tRule").value = t.rule || "Yes";
+        document.getElementById("tNote").value = t.note || "";
+        document.getElementById("tradeFormTitle").textContent = isClose ? "بستن معامله باز (تکمیل Exit & P/L)" : "ویرایش معامله ثبت‌شده";
+        document.getElementById("btnSubmitTrade").textContent = isClose ? "ثبت خروج و بستن" : "ذخیره تغییرات";
+        document.getElementById("btnCancelEditTrade").classList.remove("hidden");
+        document.getElementById("tradeForm").scrollIntoView({ behavior: "smooth", block: "start" });
+        if (isClose) document.getElementById("tExitPrice").focus();
+        return;
+      }
+    });
+
+    document.addEventListener("change", (e) => {
+      if (e.target.classList.contains("tr-filter-inp")) { renderJournal(); return; }
+      if (e.target.classList.contains("tr-rr-calc")) { autoCalcTradeFormRR(); return; }
+    });
+
+
   </script>
 </body>
 </html>
