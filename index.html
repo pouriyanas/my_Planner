@@ -79,6 +79,7 @@
     <!-- Desktop Tabs -->
     <nav class="hidden md:flex max-w-5xl mx-auto px-4 border-t border-white/10 gap-1">
       <button type="button" data-tab="today" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent hover:text-[#C89B3C] transition">برنامه و تیک امروز</button>
+      <button type="button" data-tab="konkoor" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent hover:text-[#C89B3C] transition">کنکور ۱۲۰ روزه</button>
       <button type="button" data-tab="dashboard" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent hover:text-[#C89B3C] transition">داشبورد تحلیلی</button>
       <button type="button" data-tab="weekly" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent hover:text-[#C89B3C] transition">برنامه هفتگی و ویرایش</button>
       <button type="button" data-tab="journal" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent hover:text-[#C89B3C] transition">ژورنال ترید و کار</button>
@@ -188,6 +189,180 @@
         <div>
           <label for="dailyNotesInput" class="block text-xs opacity-75 mb-1">یادداشت روزانه (Notes)</label>
           <textarea id="dailyNotesInput" rows="2" placeholder="نکات مهم یا گزارش کوتاه امروز..." class="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"></textarea>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- TAB: KONKOOR 120-DAY STUDY PLAN -->
+    <section id="tab-konkoor" class="tab-panel hidden space-y-4">
+      <!-- Top Summary Header -->
+      <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-[#1E3A34]">برنامه جامع ۱۲۰ روزه کنکور ارشد مهندسی صنایع (مجموعه ۱۲۵۹)</h2>
+            <p class="text-[11px] opacity-70">شروع: ۲۱ دسامبر ۲۰۲۶ (روز ۱) تا ۱۹ آوریل ۲۰۲۷ (روز ۱۲۰) • فعال برای پوریا و فاطره</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <span id="kkDayCountBadge" class="px-2.5 py-1 rounded-full bg-[#1E3A34] text-white font-bold">روز 1 / 120</span>
+            <span id="kkRemainBadge" class="px-2.5 py-1 rounded-full bg-[#FFF3CD] text-[#664D03] font-bold">119 روز باقی‌مانده</span>
+            <button id="btnKkJumpToday" type="button" class="px-2.5 py-1 rounded-full bg-[#EAF2EF] text-[#1E3A34] font-bold hover:opacity-80">پرش به امروز</button>
+          </div>
+        </div>
+        <!-- Dual Progress Bars: Overall & Anki 699 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="space-y-1">
+            <div class="flex justify-between font-semibold"><span>پیشرفت کل ۱۲۰ روز (تیک ۵ درس)</span><span id="kkOverallPctTxt">0% (0/600)</span></div>
+            <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden"><div id="kkOverallBar" class="h-2.5 rounded-full bg-[#1E3A34] transition-all" style="width:0%"></div></div>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between font-semibold"><span>پیشرفت لغات Anki (هدف: ۶۹۹ لغت)</span><span id="kkAnkiPctTxt">0 / 1150</span></div>
+            <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden"><div id="kkAnkiBar" class="h-2.5 rounded-full bg-[#C89B3C] transition-all" style="width:0%"></div></div>
+          </div>
+        </div>
+        <!-- Sub-tabs -->
+        <div class="flex flex-wrap gap-1.5 pt-2 border-t border-gray-200/70">
+          <button type="button" data-kk-sub="daily" class="kk-sub-btn px-3 py-1.5 text-xs font-bold rounded-xl bg-[#1E3A34] text-white">نمای روزانه و تیک</button>
+          <button type="button" data-kk-sub="table" class="kk-sub-btn px-3 py-1.5 text-xs font-bold rounded-xl bg-gray-100 text-gray-700">برنامه کامل ۱۲۰ روزه</button>
+          <button type="button" data-kk-sub="charts" class="kk-sub-btn px-3 py-1.5 text-xs font-bold rounded-xl bg-gray-100 text-gray-700">نمودارها و تحلیل کنکور</button>
+          <button type="button" data-kk-sub="ref" class="kk-sub-btn px-3 py-1.5 text-xs font-bold rounded-xl bg-gray-100 text-gray-700">سیلابس و سر جلسه</button>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL 1: DAILY -->
+      <div id="kk-sub-daily" class="kk-sub-panel space-y-3">
+        <div class="card-surface bg-white rounded-2xl p-3.5 shadow-sm border border-gray-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <button id="btnKkPrevDay" type="button" class="px-2.5 py-1 rounded-lg bg-gray-100 font-bold">روز قبل</button>
+            <select id="kkDaySelect" class="px-3 py-1.5 rounded-xl border border-gray-300 bg-white font-bold"></select>
+            <button id="btnKkNextDay" type="button" class="px-2.5 py-1 rounded-lg bg-gray-100 font-bold">روز بعد</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="kkDailyMetaBadge" class="px-2.5 py-1 rounded-full bg-[#E8E2F4] text-[#3C2A63] font-bold">ماه 1 • هفته 1</span>
+            <button id="btnKkAllDoneDay" type="button" class="px-3 py-1 rounded-xl bg-[#D1E7DD] text-[#0F5132] font-bold">✓ تیک همه ۵ درس</button>
+          </div>
+        </div>
+
+        <div id="kkDailyCards" class="space-y-2.5"></div>
+
+        <!-- Daily Test Metrics, Hours & Starred Mistakes -->
+        <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-gray-200/70">
+            <h3 class="text-sm font-bold">ثبت آمار تست، ساعت مطالعه و دفترچه خطاهای این روز</h3>
+            <div class="flex gap-2">
+              <span id="kkDayAccBadge" class="px-2.5 py-0.5 rounded-full bg-[#EAF2EF] text-[#1E3A34] font-bold" dir="ltr">دقت: 0%</span>
+              <span id="kkDayKonkoorPctBadge" class="px-2.5 py-0.5 rounded-full bg-[#D1E7DD] text-[#0F5132] font-bold" dir="ltr">درصد کنکوری: 0%</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div><label class="block text-[10px] opacity-70 mb-0.5">تعداد درست</label><input id="kkCorrect" type="number" min="0" placeholder="0" class="kk-stat-inp w-full px-2.5 py-1.5 rounded-xl border border-gray-300 font-bold text-[#0F5132]" /></div>
+            <div><label class="block text-[10px] opacity-70 mb-0.5">تعداد غلط (نمره منفی)</label><input id="kkWrong" type="number" min="0" placeholder="0" class="kk-stat-inp w-full px-2.5 py-1.5 rounded-xl border border-gray-300 font-bold text-[#842029]" /></div>
+            <div><label class="block text-[10px] opacity-70 mb-0.5">تعداد نزده</label><input id="kkBlank" type="number" min="0" placeholder="0" class="kk-stat-inp w-full px-2.5 py-1.5 rounded-xl border border-gray-300 font-bold" /></div>
+            <div><label class="block text-[10px] opacity-70 mb-0.5">ساعت مطالعه کنکور</label><input id="kkHours" type="number" min="0" step="0.25" placeholder="مثلاً 5.5" class="kk-stat-inp w-full px-2.5 py-1.5 rounded-xl border border-gray-300 font-bold" /></div>
+          </div>
+          <div>
+            <label class="block text-[10px] opacity-70 mb-0.5">یادداشت خطاها / تست‌های ستاره‌دار (برای مرورهای روز ۷، ۱۴، ۲۱...)</label>
+            <textarea id="kkNotes" rows="3" placeholder="شماره تست‌های غلط یا ستاره‌دار، نکات مهم و اشتباهات محاسباتی امروز..." class="kk-stat-inp w-full px-3 py-2 rounded-xl border border-gray-300 bg-[#FAF8F5]"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL 2: FULL 120-DAY TABLE -->
+      <div id="kk-sub-table" class="kk-sub-panel hidden space-y-3">
+        <div class="card-surface bg-white rounded-2xl p-3 shadow-sm border border-gray-200 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <select id="kkFilterMonth" class="kk-tbl-filter px-2.5 py-1.5 rounded-xl border border-gray-300 bg-white">
+            <option value="">همه ماه‌ها (۱ تا ۴)</option>
+            <option value="1">ماه ۱ (روز ۱ تا ۳۰)</option>
+            <option value="2">ماه ۲ (روز ۳۱ تا ۶۰)</option>
+            <option value="3">ماه ۳ (روز ۶۱ تا ۹۰)</option>
+            <option value="4">ماه ۴ (روز ۹۱ تا ۱۲۰)</option>
+          </select>
+          <select id="kkFilterWeek" class="kk-tbl-filter px-2.5 py-1.5 rounded-xl border border-gray-300 bg-white">
+            <option value="">همه هفته‌ها</option>
+          </select>
+          <select id="kkFilterStatus" class="kk-tbl-filter px-2.5 py-1.5 rounded-xl border border-gray-300 bg-white">
+            <option value="">همه وضعیت‌ها</option>
+            <option value="done">کامل‌شده (۵/۵)</option>
+            <option value="partial">ناقص</option>
+            <option value="pending">شروع‌نشده</option>
+          </select>
+          <input id="kkFilterSearch" type="text" placeholder="جستجو در مبحث یا فصل..." class="kk-tbl-filter px-2.5 py-1.5 rounded-xl border border-gray-300" />
+        </div>
+        <div class="card-surface bg-white rounded-2xl p-3 shadow-sm border border-gray-200 overflow-x-auto">
+          <table class="w-full text-[11px] text-right min-w-[780px]">
+            <thead>
+              <tr class="sub-surface bg-[#EAF2EF] text-[#1E3A34]">
+                <th class="p-2">روز / تاریخ</th>
+                <th class="p-2">OR (۳)</th>
+                <th class="p-2">جبر خطی (۲)</th>
+                <th class="p-2">موجودی/طرح‌ریزی (۲)</th>
+                <th class="p-2">Anki (۲)</th>
+                <th class="p-2">ریدینگ/تست</th>
+                <th class="p-2">وضعیت</th>
+              </tr>
+            </thead>
+            <tbody id="kkTableBody" class="divide-y divide-gray-200/50"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL 3: DEDICATED KONKOOR ANALYTICS (8 CHARTS) -->
+      <div id="kk-sub-charts" class="kk-sub-panel hidden space-y-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-center text-xs">
+          <div class="card-surface bg-white rounded-2xl p-3 border border-gray-200"><div class="opacity-70 text-[10px]">روزهای کامل‌شده</div><div id="kkKpiDays" class="font-bold text-base text-[#1E3A34]">0 / 120</div></div>
+          <div class="card-surface bg-white rounded-2xl p-3 border border-gray-200"><div class="opacity-70 text-[10px]">میانگین درصد کنکوری</div><div id="kkKpiPct" class="font-bold text-base text-[#0F5132]" dir="ltr">0%</div></div>
+          <div class="card-surface bg-white rounded-2xl p-3 border border-gray-200"><div class="opacity-70 text-[10px]">کل تست‌های زده‌شده</div><div id="kkKpiTests" class="font-bold text-base text-[#3C2A63]">0</div></div>
+          <div class="card-surface bg-white rounded-2xl p-3 border border-gray-200"><div class="opacity-70 text-[10px]">لغات Anki</div><div id="kkKpiAnki" class="font-bold text-base text-[#C89B3C]">0 / 1150</div></div>
+          <div class="card-surface bg-white rounded-2xl p-3 border border-gray-200"><div class="opacity-70 text-[10px]">ساعت مطالعه کل</div><div id="kkKpiHours" class="font-bold text-base text-[#164E63]">0h</div></div>
+          <div class="card-surface bg-white rounded-2xl p-3 border border-gray-200"><div class="opacity-70 text-[10px]">استریک مطالعه</div><div id="kkKpiStreak" class="font-bold text-base text-[#1E3A34]">0 روز</div></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200"><h3 class="text-xs font-bold mb-2">پیشرفت تجمعی کل برنامه (تسک‌های تکمیل‌شده از ۶۰۰)</h3><div class="relative h-60"><canvas id="chartKkCum"></canvas></div></div>
+          <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200"><h3 class="text-xs font-bold mb-2">درصد تکمیل به تفکیک هر ۵ درس</h3><div class="relative h-60"><canvas id="chartKkSubjects"></canvas></div></div>
+          <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200"><h3 class="text-xs font-bold mb-2">روند درصد کنکوری روزانه</h3><div class="relative h-60"><canvas id="chartKkPctTrend"></canvas></div></div>
+          <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200"><h3 class="text-xs font-bold mb-2">پیشرفت لغات Anki (هدف ۶۹۹ لغت)</h3><div class="relative h-60"><canvas id="chartKkAnki"></canvas></div></div>
+          <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200"><h3 class="text-xs font-bold mb-2">توزیع درست / غلط / نزده کل تست‌ها</h3><div class="relative h-60"><canvas id="chartKkOutcomes"></canvas></div></div>
+          <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200"><h3 class="text-xs font-bold mb-2">مقایسه تکمیل ۴ ماه برنامه (ماه ۱ تا ۴)</h3><div class="relative h-60"><canvas id="chartKkMonths"></canvas></div></div>
+          <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200"><h3 class="text-xs font-bold mb-2">ساعت مطالعه روزانه کنکور</h3><div class="relative h-60"><canvas id="chartKkHours"></canvas></div></div>
+          <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200"><h3 class="text-xs font-bold mb-2">تعداد تست و درصد میانگین بر اساس هفته</h3><div class="relative h-60"><canvas id="chartKkWeeks"></canvas></div></div>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL 4: SYLLABUS & EXAM CHECKLIST REFERENCE -->
+      <div id="kk-sub-ref" class="kk-sub-panel hidden space-y-3">
+        <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 overflow-x-auto space-y-2">
+          <h3 class="text-sm font-bold text-[#1E3A34]">مقایسه سرفصل‌ها با سیلابس رسمی وزارت علوم</h3>
+          <table class="w-full text-xs text-right min-w-[600px]">
+            <thead><tr class="sub-surface bg-[#EAF2EF] text-[#1E3A34]"><th class="p-2">درس (ضریب)</th><th class="p-2">وضعیت پوشش</th><th class="p-2">نکات کلیدی</th></tr></thead>
+            <tbody class="divide-y divide-gray-200/50">
+              <tr><td class="p-2 font-bold">موجودی (ضریب ۲)</td><td class="p-2">~۹۷٪ پوشش کامل ✅</td><td class="p-2">۲۰ ص جزوه / ۶۳۴ تست فعال — بهترین درس برای درصد بالا</td></tr>
+              <tr><td class="p-2 font-bold">تحقیق در عملیات (ضریب ۳)</td><td class="p-2">~۷۰٪ هسته اصلی ⚠️</td><td class="p-2">۵۲ ص جزوه / ۹۸۶ تست فعال — آنالیز محدب از دل NLP و ویدیو تحدب پوشش داده شود</td></tr>
+              <tr><td class="p-2 font-bold">طرح‌ریزی (ضریب ۲)</td><td class="p-2">۱۰۳ صفحه در ۱۰ روز اول 🚨</td><td class="p-2">روز ۱–۱۰: اتمام کامل ف۱۲ (۱۱ص)، ف۱۳ (۳۲ص) و ف۱۴ (۶۰ص)؛ از روز ۱۲ تست‌زنی (۹۱۱ تست)</td></tr>
+              <tr><td class="p-2 font-bold">جبر خطی (ضریب ۲)</td><td class="p-2">۰٪ ← ۱۰۰٪ با فرادرس</td><td class="p-2"><a class="underline text-[#1E3A34]" href="https://faradars.org/courses/fvmth105-linear-algebra" target="_blank">جامع امید زندی</a> → <a class="underline text-[#1E3A34]" href="https://faradars.org/courses/fvmth9807-linear-algebra-review-and-problem-solving" target="_blank">مرور منتخب</a> → <a class="underline text-[#1E3A34]" href="https://faradars.org/courses/matrices-and-algebra-tests-fvmthe9811" target="_blank">حل تست بابایی</a> → <a class="underline text-[#1E3A34]" href="https://faradars.org/courses/fvtiore97031s03-nonlinear-programming-in-operations-research-ii-test" target="_blank">NLP و تحدب</a></td></tr>
+              <tr><td class="p-2 font-bold">زبان (ضریب ۲)</td><td class="p-2">هدف: ۲۲ از ۲۵ (۸۸٪)</td><td class="p-2">۴۵۱ لغت TOEFL ← ۶۹۹ لغت ارشد (۱٬۱۵۰ کل) + Select Readings + متون تخصصی</td></tr>
+              <tr><td class="p-2 font-bold">آمار و احتمال (ضریب ۲)</td><td class="p-2">حذف رسمی (۰٪)</td><td class="p-2">تمرکز روی ۱۱ ضریب از ۱۳ (۸۴.۶٪ کارنامه)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-2 text-xs">
+          <h3 class="text-sm font-bold text-[#1E3A34]">ساختار جدید و ترتیب بسته‌های Anki</h3>
+          <ul class="list-disc list-inside space-y-1 leading-relaxed">
+            <li><b>روز ۱ تا ۱۰:</b> استارت متمرکز طرح‌ریزی (۱۰۳ صفحه ف۱۲–۱۴ بدون تست) + زبان ثابت؛ <b>جمعه‌ها</b> فقط مرور هفتگی (بدون مبحث و لغت جدید).</li>
+            <li><b>روز ۱۱ تا ۱۲۰:</b> چرخش یک‌درمیان <b>زوج A</b> (تحقیق در عملیات + موجودی) و <b>زوج B</b> (طرح‌ریزی + جبر خطی) + زبان ثابت.</li>
+            <li><b>اولویت ۱ Anki:</b> Essential Words for the TOEFL (Customized Cards) — <b>۴۵۱ لغت</b> (روزی ۱۷ لغت تا روز ۳۱).</li>
+            <li><b>اولویت ۲ Anki:</b> لغات پر کاربرد ارشد و دکترا — <b>۶۹۹ لغت</b> (از روز ۳۲ تا روز ۸۰، جمع کل: <b>۱٬۱۵۰ لغت</b>).</li>
+            <li><b>بسته‌های حذف‌شده:</b> Essential-Words-[NEW-Persian]، 1100 NB FINAL و 504.</li>
+          </ul>
+        </div>
+        <div class="card-surface bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-2 text-xs">
+          <h3 class="text-sm font-bold text-[#1E3A34]">چک‌لیست مدیریت سر جلسه کنکور</h3>
+          <ol class="list-decimal list-inside space-y-1.5 leading-relaxed">
+            <li><b>تحقیق در عملیات (ضریب ۳):</b> تمرکز روی مدل‌سازی، سیمپلکس، دوگان، حمل‌ونقل و بخش‌های خوانده‌شده IP/NLP؛ رد فوری فصول حذف‌شده.</li>
+            <li><b>موجودی (ضریب ۲):</b> سریع‌ترین و فرمولی‌ترین امتیاز دفترچه — مراقب واحدها و شرط تخفیف مقداری باش.</li>
+            <li><b>طرح‌ریزی (ضریب ۲):</b> اولویت اول سر جلسه با ف۱۴ (۲۴٪)، ف۱۳ (۱۳٪)، ف۱۲ (۱۱٪) و ف۶ (۱۱٪).</li>
+            <li><b>جبر خطی (ضریب ۲):</b> اول محاسبات کوتاه (دترمینان، رتبه، مقادیر ویژه، عددگذاری در گزینه‌ها).</li>
+            <li><b>زبان (ضریب ۲):</b> ۲۵ تا ۳۰ دقیقه — ۷ لغت (۴–۵د) ← رد فوری ۳ گرامر ← ۳ متن درک مطلب (هر متن ۷د).</li>
+          </ol>
         </div>
       </div>
     </section>
@@ -858,8 +1033,9 @@
 
   <!-- Mobile Bottom Navigation -->
   <nav class="card-surface md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-gray-200 safe-bottom shadow-lg">
-    <div class="grid grid-cols-5 text-[11px] font-medium opacity-80">
+    <div class="grid grid-cols-6 text-[10px] font-medium opacity-80">
       <button type="button" data-tab="today" class="mob-tab-btn py-2.5 flex flex-col items-center gap-0.5"><span class="text-base">✅</span><span>امروز</span></button>
+      <button type="button" data-tab="konkoor" class="mob-tab-btn py-2.5 flex flex-col items-center gap-0.5"><span class="text-base">🎓</span><span>کنکور</span></button>
       <button type="button" data-tab="dashboard" class="mob-tab-btn py-2.5 flex flex-col items-center gap-0.5"><span class="text-base">📊</span><span>داشبورد</span></button>
       <button type="button" data-tab="weekly" class="mob-tab-btn py-2.5 flex flex-col items-center gap-0.5"><span class="text-base">📅</span><span>هفتگی</span></button>
       <button type="button" data-tab="journal" class="mob-tab-btn py-2.5 flex flex-col items-center gap-0.5"><span class="text-base">📈</span><span>ژورنال</span></button>
@@ -1006,6 +1182,7 @@
       "Work": { bg: "bg-[#FCE8D5]", text: "text-[#7C3D12]" },
       "God": { bg: "bg-[#F5E6CC]", text: "text-[#5C4018]" },
       "Nutrition": { bg: "bg-[#E2F0CB]", text: "text-[#2D4A1E]" },
+      "Konkoor": { bg: "bg-[#E8E2F4]", text: "text-[#3C2A63]" },
       "Language": { bg: "bg-[#D9EEF3]", text: "text-[#164E63]" },
       "Free time": { bg: "bg-[#F9E2E7]", text: "text-[#6B2135]" },
       "Studying": { bg: "bg-[#E6E8EC]", text: "text-[#2D3748]" },
@@ -1362,17 +1539,27 @@
       return diffDays < Number(rule.repeatWeeks) * 7;
     }
 
+    const KONKOOR_START_ISO = "2026-12-21";
+    const KONKOOR_REMOVED_LANG = new Set(["1 Headway", "4 Word Skill", "Review Headway", "Review Word Skill"]);
+
     function getTasksForDay(dayObj, pid) {
       const prof = curProfile(pid);
       const tpl = prof.baseTemplate[dayObj.weekday] || {};
       const list = [];
+      const afterKk = dayObj.iso >= KONKOOR_START_ISO;
       Object.keys(tpl).forEach(cat => {
+        if (afterKk && cat === "Studying") return;
         (tpl[cat] || []).forEach(name => {
+          if (afterKk && cat === "Language" && KONKOOR_REMOVED_LANG.has(name)) return;
           list.push({ key: `${dayObj.iso}::${cat}::${name}`, cat, name, isExtra: false, source: "base" });
         });
       });
+      if (afterKk) {
+        list.push({ key: `${dayObj.iso}::Konkoor::انجام برنامه کنکور امروز`, cat: "Konkoor", name: "انجام برنامه کنکور امروز", isExtra: false, source: "base" });
+      }
       (prof.recurringRules || []).forEach(rule => {
         if (ruleAppliesToDay(rule, dayObj.iso, dayObj.weekday)) {
+          if (afterKk && rule.cat === "Studying") return;
           list.push({ key: `${dayObj.iso}::${rule.cat}::${rule.name}`, cat: rule.cat, name: rule.name, isExtra: true, source: "rule" });
         }
       });
@@ -1443,6 +1630,7 @@
       if (tabId === "dashboard") renderDashboard();
       if (tabId === "weekly") renderWeekly();
       if (tabId === "journal") renderJournal();
+      if (tabId === "konkoor") renderKonkoor();
       if (tabId === "review") renderReviews();
     }
 
@@ -2990,12 +3178,28 @@
         const w = prof.wellness[d.iso] || {};
         return [w.sleep || "", w.energy || "", w.mood || "", w.notes || ""];
       });
-      const trades = prof.trades.map(t => [t.date, t.focus, t.hours || "", t.pair || "", t.dir || "", t.pnl || 0, t.outcome || "", t.rule || "", t.note || ""]);
+      const trades = prof.trades.map(t => [t.date, t.focus, t.hours || "", t.pair || "", t.dir || "", t.pnl || 0, t.outcome || "", t.rule || "", t.note || "", t.plannedRR || "", t.realizedRR || "", t.balChange || "", t.mae || "", t.mfe || "", t.exitReason || "", t.setupGrade || "", t.mistakeTag || ""]);
       const reviews = [1, 2, 3, 4].map(w => {
         const rv = prof.reviews[`2026-12::${w}`] || prof.reviews[w] || {};
         return [rv.wins || "", rv.obstacles || "", rv.lessons || "", rv.priorities || "", rv.rating || ""];
       });
 
+      const kkObj = ensureKonkoor(pid);
+      const konkoorRows = KONKOOR_PLAN.map(d => {
+        const st = kkObj.days[d.day] || { done: {} };
+        return [
+          st.done && st.done.or ? "Done" : "",
+          st.done && st.done.linear ? "Done" : "",
+          st.done && st.done.inv ? "Done" : "",
+          st.done && st.done.anki ? "Done" : "",
+          st.done && st.done.reading ? "Done" : "",
+          st.correct === "" || st.correct === undefined ? "" : Number(st.correct),
+          st.wrong === "" || st.wrong === undefined ? "" : Number(st.wrong),
+          st.blank === "" || st.blank === undefined ? "" : Number(st.blank),
+          st.hours === "" || st.hours === undefined ? "" : Number(st.hours),
+          st.notes || ""
+        ];
+      });
       const payloadStr = JSON.stringify({
         profileId: pid,
         habitGrid,
@@ -3003,6 +3207,7 @@
         wellnessRows,
         trades,
         reviews,
+        konkoorRows,
         profileState: prof
       });
       const stEl = document.getElementById("syncStatusText");
@@ -3685,6 +3890,327 @@
         autoCalcTradeFormRR();
         return;
       }
+    });
+
+
+    // =================== KONKOOR 120-DAY STUDY PLAN ===================
+    const KONKOOR_PLAN = [{"day": 1, "date": "2026-12-21", "weekday": "دوشنبه", "month": 1, "week": 1, "dayType": "فقط طرح‌ریزی", "or": "", "linear": "", "inv": "طرح‌ریزی ف۱۲ (ص ۱–۱۱ از ۱۱ — اتمام ف۱۲!) — بدون تست", "anki": "TOEFL: 17 جدید (1–17) + مرور", "reading": "SR سبز تیره Ch3 (Skimming)"}, {"day": 2, "date": "2026-12-22", "weekday": "سه‌شنبه", "month": 1, "week": 1, "dayType": "فقط طرح‌ریزی", "or": "", "linear": "", "inv": "طرح‌ریزی ف۱۳ (ص ۱–۱۱ از ۳۲) — بدون تست", "anki": "TOEFL: 17 جدید (18–34) + مرور", "reading": "SR سبز تیره Ch4 (Main Idea)"}, {"day": 3, "date": "2026-12-23", "weekday": "چهارشنبه", "month": 1, "week": 1, "dayType": "فقط طرح‌ریزی", "or": "", "linear": "", "inv": "طرح‌ریزی ف۱۳ (ص ۱۲–۲۲ از ۳۲) — بدون تست", "anki": "TOEFL: 17 جدید (35–51) + مرور", "reading": "SR سبز تیره Ch7 (Purpose)"}, {"day": 4, "date": "2026-12-24", "weekday": "پنجشنبه", "month": 1, "week": 1, "dayType": "فقط طرح‌ریزی", "or": "", "linear": "", "inv": "طرح‌ریزی ف۱۳ (ص ۲۳–۳۲ — اتمام ف۱۳!) + ف۱۴ (ص ۱ از ۶۰) — بدون تست", "anki": "TOEFL: 17 جدید (52–68) + مرور", "reading": "SR سبز تیره Ch12 (Context)"}, {"day": 5, "date": "2026-12-25", "weekday": "جمعه", "month": 1, "week": 1, "dayType": "مرور جمعه", "or": "", "linear": "", "inv": "مرور نکات خوانده‌شده ف۱۲ و ف۱۳ (بدون صفحه جدید)", "anki": "مرور خالص Anki (TOEFL: 68/451 · ارشد: 0/699)", "reading": "مرور ۲ متن هفته بدون دیکشنری"}, {"day": 6, "date": "2026-12-26", "weekday": "شنبه", "month": 1, "week": 1, "dayType": "فقط طرح‌ریزی", "or": "", "linear": "", "inv": "طرح‌ریزی ف۱۴ (ص ۲–۱۲ از ۶۰) — بدون تست", "anki": "TOEFL: 17 جدید (69–85) + مرور", "reading": "SR سبز روشن Ch2 (Inference)"}, {"day": 7, "date": "2026-12-27", "weekday": "یکشنبه", "month": 1, "week": 1, "dayType": "فقط طرح‌ریزی", "or": "", "linear": "", "inv": "طرح‌ریزی ف۱۴ (ص ۱۳–۲۴ از ۶۰) — بدون تست", "anki": "TOEFL: 17 جدید (86–102) + مرور", "reading": "SR سبز روشن Ch3 (Skim/Scan)"}, {"day": 8, "date": "2026-12-28", "weekday": "دوشنبه", "month": 1, "week": 2, "dayType": "فقط طرح‌ریزی", "or": "", "linear": "", "inv": "طرح‌ریزی ف۱۴ (ص ۲۵–۳۶ از ۶۰) — بدون تست", "anki": "TOEFL: 17 جدید (103–119) + مرور", "reading": "SR سبز روشن Ch6 (Main Idea)"}, {"day": 9, "date": "2026-12-29", "weekday": "سه‌شنبه", "month": 1, "week": 2, "dayType": "فقط طرح‌ریزی", "or": "", "linear": "", "inv": "طرح‌ریزی ف۱۴ (ص ۳۷–۴۸ از ۶۰) — بدون تست", "anki": "TOEFL: 17 جدید (120–136) + مرور", "reading": "SR سبز روشن Ch7 (Details)"}, {"day": 10, "date": "2026-12-30", "weekday": "چهارشنبه", "month": 1, "week": 2, "dayType": "فقط طرح‌ریزی", "or": "", "linear": "", "inv": "طرح‌ریزی ف۱۴ (ص ۴۹–۶۰ از ۶۰ — اتمام کامل ف۱۲–۱۴!) — بدون تست", "anki": "TOEFL: 17 جدید (137–153) + مرور", "reading": "SR سبز روشن Ch8 (Pronoun Ref)"}, {"day": 11, "date": "2026-12-31", "weekday": "پنجشنبه", "month": 1, "week": 2, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۱ مدل‌سازی/هندسی (مرور 4ص جزوه + تست 1–27)", "linear": "", "inv": "موجودی ف۱ مفاهیم و کلیات (مرور 2ص جزوه + تست 1–19)", "anki": "TOEFL: 17 جدید (154–170) + مرور", "reading": "SR سبز روشن Ch10 (Organization)"}, {"day": 12, "date": "2027-01-01", "weekday": "جمعه", "month": 1, "week": 2, "dayType": "مرور جمعه", "or": "", "linear": "", "inv": "مرور تست‌های ستاره‌دار و دفترچه خطاهای هفته (بدون مبحث جدید)", "anki": "مرور خالص Anki (TOEFL: 170/451 · ارشد: 0/699)", "reading": "مرور ۲ متن هفته بدون دیکشنری"}, {"day": 13, "date": "2027-01-02", "weekday": "شنبه", "month": 1, "week": 2, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس جبر خطی جامع (امید زندی) — جلسه 1/۲۰ (۱.۲۵x)", "inv": "طرح‌ریزی ف۱۴ مکانیابی (۲۴٪) (مرور 0ص جزوه + تست 1–26)", "anki": "TOEFL: 17 جدید (171–187) + مرور", "reading": "SR سبز روشن Ch13 (Transitions)"}, {"day": 14, "date": "2027-01-03", "weekday": "یکشنبه", "month": 1, "week": 2, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۱ مدل‌سازی/هندسی (تست 28–54)", "linear": "", "inv": "موجودی ف۱ مفاهیم و کلیات (تست 20–38)", "anki": "TOEFL: 17 جدید (188–204) + مرور", "reading": "SR سبز روشن Ch14 (Paraphrase)"}, {"day": 15, "date": "2027-01-04", "weekday": "دوشنبه", "month": 1, "week": 3, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس جبر خطی جامع (امید زندی) — جلسه 2/۲۰ (۱.۲۵x)", "inv": "طرح‌ریزی ف۱۴ مکانیابی (۲۴٪) (تست 27–52)", "anki": "TOEFL: 17 جدید (205–221) + مرور", "reading": "SR قرمز Ch1 (Main Ideas)"}, {"day": 16, "date": "2027-01-05", "weekday": "سه‌شنبه", "month": 1, "week": 3, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۱ مدل‌سازی/هندسی (تست 55–81)", "linear": "", "inv": "موجودی ف۱ مفاهیم و کلیات (تست 39–40)", "anki": "TOEFL: 17 جدید (222–238) + مرور", "reading": "SR قرمز Ch4 (Inference)"}, {"day": 17, "date": "2027-01-06", "weekday": "چهارشنبه", "month": 1, "week": 3, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس جبر خطی جامع (امید زندی) — جلسه 3/۲۰ (۱.۲۵x)", "inv": "طرح‌ریزی ف۱۴ مکانیابی (۲۴٪) (تست 53–78)", "anki": "TOEFL: 17 جدید (239–255) + مرور", "reading": "SR قرمز Ch6 (Transitions)"}, {"day": 18, "date": "2027-01-07", "weekday": "پنجشنبه", "month": 1, "week": 3, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۱ مدل‌سازی/هندسی (تست 82–108)", "linear": "", "inv": "موجودی ف۲ EOQ (مرور 4ص جزوه + تست 1–19)", "anki": "TOEFL: 17 جدید (256–272) + مرور", "reading": "SR قرمز Ch8 (Paraphrase)"}, {"day": 19, "date": "2027-01-08", "weekday": "جمعه", "month": 1, "week": 3, "dayType": "مرور جمعه", "or": "", "linear": "", "inv": "مرور تست‌های ستاره‌دار و دفترچه خطاهای هفته (بدون مبحث جدید)", "anki": "مرور خالص Anki (TOEFL: 272/451 · ارشد: 0/699)", "reading": "مرور ۲ متن هفته بدون دیکشنری"}, {"day": 20, "date": "2027-01-09", "weekday": "شنبه", "month": 1, "week": 3, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس جبر خطی جامع (امید زندی) — جلسه 4/۲۰ (۱.۲۵x)", "inv": "طرح‌ریزی ف۱۴ مکانیابی (۲۴٪) (تست 79–104)", "anki": "TOEFL: 17 جدید (273–289) + مرور", "reading": "متن کوتاه تخصصی: اتوماسیون تولید"}, {"day": 21, "date": "2027-01-10", "weekday": "یکشنبه", "month": 1, "week": 3, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۱ مدل‌سازی/هندسی (تست 109–120)", "linear": "", "inv": "موجودی ف۲ EOQ (تست 20–38)", "anki": "TOEFL: 17 جدید (290–306) + مرور", "reading": "متن کوتاه تخصصی: نگهداری و تعمیرات"}, {"day": 22, "date": "2027-01-11", "weekday": "دوشنبه", "month": 1, "week": 4, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس جبر خطی جامع (امید زندی) — جلسه 5/۲۰ (۱.۲۵x)", "inv": "طرح‌ریزی ف۱۴ مکانیابی (۲۴٪) (تست 105–130)", "anki": "TOEFL: 17 جدید (307–323) + مرور", "reading": "متن کوتاه تخصصی: ارزش زمانی پول"}, {"day": 23, "date": "2027-01-12", "weekday": "سه‌شنبه", "month": 1, "week": 4, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۲ جبرخطی/سیمپلکس (مرور 8ص جزوه + تست 1–27)", "linear": "", "inv": "موجودی ف۲ EOQ (تست 39–57)", "anki": "TOEFL: 17 جدید (324–340) + مرور", "reading": "متن کوتاه تخصصی: طبقه‌بندی بهینه‌سازی"}, {"day": 24, "date": "2027-01-13", "weekday": "چهارشنبه", "month": 1, "week": 4, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس جبر خطی جامع (امید زندی) — جلسه 6/۲۰ (۱.۲۵x)", "inv": "طرح‌ریزی ف۱۴ مکانیابی (۲۴٪) (تست 131–156)", "anki": "TOEFL: 17 جدید (341–357) + مرور", "reading": "متن کوتاه تخصصی: مدیریت و سازمان"}, {"day": 25, "date": "2027-01-14", "weekday": "پنجشنبه", "month": 1, "week": 4, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۲ جبرخطی/سیمپلکس (تست 28–54)", "linear": "", "inv": "موجودی ف۲ EOQ (تست 58–76)", "anki": "TOEFL: 17 جدید (358–374) + مرور", "reading": "متن کوتاه تخصصی: تئوری تصمیم‌گیری"}, {"day": 26, "date": "2027-01-15", "weekday": "جمعه", "month": 1, "week": 4, "dayType": "مرور جمعه", "or": "", "linear": "", "inv": "مرور تست‌های ستاره‌دار و دفترچه خطاهای هفته (بدون مبحث جدید)", "anki": "مرور خالص Anki (TOEFL: 374/451 · ارشد: 0/699)", "reading": "مرور ۲ متن هفته بدون دیکشنری"}, {"day": 27, "date": "2027-01-16", "weekday": "شنبه", "month": 1, "week": 4, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس جبر خطی جامع (امید زندی) — جلسه 7/۲۰ (۱.۲۵x)", "inv": "طرح‌ریزی ف۱۴ مکانیابی (۲۴٪) (تست 157–182)", "anki": "TOEFL: 17 جدید (375–391) + مرور", "reading": "متن کوتاه تخصصی: مدیریت موجودی"}, {"day": 28, "date": "2027-01-17", "weekday": "یکشنبه", "month": 1, "week": 4, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۲ جبرخطی/سیمپلکس (تست 55–81)", "linear": "", "inv": "موجودی ف۲ EOQ (تست 77–95)", "anki": "TOEFL: 17 جدید (392–408) + مرور", "reading": "متن کوتاه تخصصی: طرح‌ریزی و جانمایی"}, {"day": 29, "date": "2027-01-18", "weekday": "دوشنبه", "month": 1, "week": 5, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس جبر خطی جامع (امید زندی) — جلسه 8/۲۰ (۱.۲۵x)", "inv": "طرح‌ریزی ف۱۴ مکانیابی (۲۴٪) (تست 183–203)", "anki": "TOEFL: 17 جدید (409–425) + مرور", "reading": "متن کوتاه تخصصی: کنترل کیفیت آماری"}, {"day": 30, "date": "2027-01-19", "weekday": "سه‌شنبه", "month": 1, "week": 5, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۲ جبرخطی/سیمپلکس (تست 82–108)", "linear": "", "inv": "موجودی ف۲ EOQ (تست 96–101)", "anki": "TOEFL: 17 جدید (426–442) + مرور", "reading": "متن کوتاه تخصصی: برنامه‌ریزی پروژه"}, {"day": 31, "date": "2027-01-20", "weekday": "چهارشنبه", "month": 2, "week": 5, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس جبر خطی جامع (امید زندی) — جلسه 9/۲۰ (۱.۲۵x)", "inv": "طرح‌ریزی ف۱۳ کامپیوتری (۱۳٪) (مرور 0ص جزوه + تست 1–26)", "anki": "TOEFL: 9 جدید (443–451) + مرور", "reading": "تخصصی صنایع (متن+نکات): بازرسی محصول و کیفیت"}, {"day": 32, "date": "2027-01-21", "weekday": "پنجشنبه", "month": 2, "week": 5, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۲ جبرخطی/سیمپلکس (تست 109–135)", "linear": "", "inv": "موجودی ف۳ EOQ کمبوددار (مرور 2ص جزوه + تست 1–19)", "anki": "ارشد: 17 جدید (1–17) + مرور", "reading": "تخصصی صنایع (پاسخ+تحلیل): اتوماسیون تولید"}, {"day": 33, "date": "2027-01-22", "weekday": "جمعه", "month": 2, "week": 5, "dayType": "مرور جمعه", "or": "", "linear": "", "inv": "مرور تست‌های ستاره‌دار و دفترچه خطاهای هفته (بدون مبحث جدید)", "anki": "مرور خالص Anki (TOEFL: 451/451 · ارشد: 17/699)", "reading": "مرور خلاصه‌ها و لغات تخصصی هفته"}, {"day": 34, "date": "2027-01-23", "weekday": "شنبه", "month": 2, "week": 5, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس جبر خطی جامع (امید زندی) — جلسه 10/۲۰ (۱.۲۵x)", "inv": "طرح‌ریزی ف۱۳ کامپیوتری (۱۳٪) (تست 27–52)", "anki": "ارشد: 17 جدید (18–34) + مرور", "reading": "تخصصی صنایع (پاسخ+تحلیل): ارزش زمانی پول"}, {"day": 35, "date": "2027-01-24", "weekday": "یکشنبه", "month": 2, "week": 5, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۲ جبرخطی/سیمپلکس (تست 136–162)", "linear": "", "inv": "موجودی ف۳ EOQ کمبوددار (تست 20–38)", "anki": "ارشد: 17 جدید (35–51) + مرور", "reading": "تخصصی صنایع (متن+نکات): طبقه‌بندی بهینه‌سازی"}, {"day": 36, "date": "2027-01-25", "weekday": "دوشنبه", "month": 2, "week": 6, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس جبر خطی جامع (امید زندی) — جلسه 11/۲۰ (۱.۲۵x)", "inv": "طرح‌ریزی ف۱۳ کامپیوتری (۱۳٪) (تست 53–78)", "anki": "ارشد: 17 جدید (52–68) + مرور", "reading": "تخصصی صنایع (پاسخ+تحلیل): مدیریت و سازمان"}, {"day": 37, "date": "2027-01-26", "weekday": "سه‌شنبه", "month": 2, "week": 6, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۲ جبرخطی/سیمپلکس (تست 163–189)", "linear": "", "inv": "موجودی ف۳ EOQ کمبوددار (تست 39–55)", "anki": "ارشد: 17 جدید (69–85) + مرور", "reading": "تخصصی صنایع (متن+نکات): تئوری تصمیم‌گیری"}, {"day": 38, "date": "2027-01-27", "weekday": "چهارشنبه", "month": 2, "week": 6, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس جبر خطی جامع (امید زندی) — جلسه 12/۲۰ (۱.۲۵x)", "inv": "طرح‌ریزی ف۱۳ کامپیوتری (۱۳٪) (تست 79–104)", "anki": "ارشد: 17 جدید (86–102) + مرور", "reading": "تخصصی صنایع (پاسخ+تحلیل): برنامه‌ریزی تولید"}, {"day": 39, "date": "2027-01-28", "weekday": "پنجشنبه", "month": 2, "week": 6, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۲ جبرخطی/سیمپلکس (تست 190–197)", "linear": "", "inv": "موجودی ف۴ مدل‌های اقتصادی (مرور 2ص جزوه + تست 1–19)", "anki": "ارشد: 17 جدید (103–119) + مرور", "reading": "تخصصی صنایع (متن+نکات): مدیریت موجودی"}, {"day": 40, "date": "2027-01-29", "weekday": "جمعه", "month": 2, "week": 6, "dayType": "مرور جمعه", "or": "", "linear": "", "inv": "مرور تست‌های ستاره‌دار و دفترچه خطاهای هفته (بدون مبحث جدید)", "anki": "مرور خالص Anki (TOEFL: 451/451 · ارشد: 119/699)", "reading": "مرور خلاصه‌ها و لغات تخصصی هفته"}, {"day": 41, "date": "2027-01-30", "weekday": "شنبه", "month": 2, "week": 6, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس جبر خطی جامع (امید زندی) — جلسه 13/۲۰ (۱.۲۵x)", "inv": "طرح‌ریزی ف۱۳ کامپیوتری (۱۳٪) (تست 105–127)", "anki": "ارشد: 17 جدید (120–136) + مرور", "reading": "تخصصی صنایع (متن+نکات): کنترل کیفیت آماری"}, {"day": 42, "date": "2027-01-31", "weekday": "یکشنبه", "month": 2, "week": 6, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۶ دوگان (مرور 5ص جزوه + تست 1–27)", "linear": "", "inv": "موجودی ف۴ مدل‌های اقتصادی (تست 20–38)", "anki": "ارشد: 17 جدید (137–153) + مرور", "reading": "تخصصی صنایع (پاسخ+تحلیل): برنامه‌ریزی پروژه"}, {"day": 43, "date": "2027-02-01", "weekday": "دوشنبه", "month": 2, "week": 7, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس جبر خطی جامع (امید زندی) — جلسه 14/۲۰ (۱.۲۵x)", "inv": "طرح‌ریزی ف۱۲ دستی (۱۱٪) (مرور 0ص جزوه + تست 1–26)", "anki": "ارشد: 17 جدید (154–170) + مرور", "reading": "تخصصی صنایع (متن+نکات): زنجیره تأمین و لجستیک"}, {"day": 44, "date": "2027-02-02", "weekday": "سه‌شنبه", "month": 2, "week": 7, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۶ دوگان (تست 28–54)", "linear": "", "inv": "موجودی ف۴ مدل‌های اقتصادی (تست 39–57)", "anki": "ارشد: 17 جدید (171–187) + مرور", "reading": "تخصصی صنایع (پاسخ+تحلیل): مهندسی روش‌ها"}, {"day": 45, "date": "2027-02-03", "weekday": "چهارشنبه", "month": 2, "week": 7, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس جبر خطی جامع (امید زندی) — جلسه 15/۲۰ (۱.۲۵x)", "inv": "طرح‌ریزی ف۱۲ دستی (۱۱٪) (تست 27–52)", "anki": "ارشد: 17 جدید (188–204) + مرور", "reading": "تخصصی صنایع (متن+نکات): تحقیق در عملیات"}, {"day": 46, "date": "2027-02-04", "weekday": "پنجشنبه", "month": 2, "week": 7, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۶ دوگان (تست 55–81)", "linear": "", "inv": "موجودی ف۴ مدل‌های اقتصادی (تست 58–76)", "anki": "ارشد: 17 جدید (205–221) + مرور", "reading": "تخصصی صنایع (پاسخ+تحلیل): تولید ناب و بهره‌وری"}, {"day": 47, "date": "2027-02-05", "weekday": "جمعه", "month": 2, "week": 7, "dayType": "مرور جمعه", "or": "", "linear": "", "inv": "مرور تست‌های ستاره‌دار و دفترچه خطاهای هفته (بدون مبحث جدید)", "anki": "مرور خالص Anki (TOEFL: 451/451 · ارشد: 221/699)", "reading": "مرور خلاصه‌ها و لغات تخصصی هفته"}, {"day": 48, "date": "2027-02-06", "weekday": "شنبه", "month": 2, "week": 7, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس جبر خطی جامع (امید زندی) — جلسه 16/۲۰ (۱.۲۵x)", "inv": "طرح‌ریزی ف۱۲ دستی (۱۱٪) (تست 53–78)", "anki": "ارشد: 17 جدید (222–238) + مرور", "reading": "تخصصی صنایع (پاسخ+تحلیل): قابلیت اطمینان"}, {"day": 49, "date": "2027-02-07", "weekday": "یکشنبه", "month": 2, "week": 7, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۶ دوگان (تست 82–108)", "linear": "", "inv": "موجودی ف۴ مدل‌های اقتصادی (تست 77–92)", "anki": "ارشد: 17 جدید (239–255) + مرور", "reading": "تخصصی صنایع (متن+نکات): بازرسی محصول و کیفیت"}, {"day": 50, "date": "2027-02-08", "weekday": "دوشنبه", "month": 2, "week": 8, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس جبر خطی جامع (امید زندی) — جلسه 17/۲۰ (۱.۲۵x)", "inv": "طرح‌ریزی ف۱۲ دستی (۱۱٪) (تست 79–89)", "anki": "ارشد: 17 جدید (256–272) + مرور", "reading": "تخصصی صنایع (پاسخ+تحلیل): اتوماسیون تولید"}, {"day": 51, "date": "2027-02-09", "weekday": "سه‌شنبه", "month": 2, "week": 8, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۶ دوگان (تست 109–135)", "linear": "", "inv": "موجودی ف۵ چندکالایی (مرور 2ص جزوه + تست 1–19)", "anki": "ارشد: 17 جدید (273–289) + مرور", "reading": "تخصصی صنایع (متن+نکات): نگهداری و تعمیرات"}, {"day": 52, "date": "2027-02-10", "weekday": "چهارشنبه", "month": 2, "week": 8, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس جبر خطی جامع (امید زندی) — جلسه 18/۲۰ (۱.۲۵x)", "inv": "طرح‌ریزی ف۶ تعداد ماشین (۱۱٪) (مرور 5ص جزوه + تست 1–26)", "anki": "ارشد: 17 جدید (290–306) + مرور", "reading": "تخصصی صنایع (پاسخ+تحلیل): ارزش زمانی پول"}, {"day": 53, "date": "2027-02-11", "weekday": "پنجشنبه", "month": 2, "week": 8, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۶ دوگان (تست 136–162)", "linear": "", "inv": "موجودی ف۵ چندکالایی (تست 20–38)", "anki": "ارشد: 17 جدید (307–323) + مرور", "reading": "تخصصی صنایع (متن+نکات): طبقه‌بندی بهینه‌سازی"}, {"day": 54, "date": "2027-02-12", "weekday": "جمعه", "month": 2, "week": 8, "dayType": "مرور جمعه", "or": "", "linear": "", "inv": "مرور تست‌های ستاره‌دار و دفترچه خطاهای هفته (بدون مبحث جدید)", "anki": "مرور خالص Anki (TOEFL: 451/451 · ارشد: 323/699)", "reading": "مرور خلاصه‌ها و لغات تخصصی هفته"}, {"day": 55, "date": "2027-02-13", "weekday": "شنبه", "month": 2, "week": 8, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس جبر خطی جامع (امید زندی) — جلسه 19/۲۰ (۱.۲۵x)", "inv": "طرح‌ریزی ف۶ تعداد ماشین (۱۱٪) (تست 27–52)", "anki": "ارشد: 17 جدید (324–340) + مرور", "reading": "تخصصی صنایع (متن+نکات): تئوری تصمیم‌گیری"}, {"day": 56, "date": "2027-02-14", "weekday": "یکشنبه", "month": 2, "week": 8, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۶ دوگان (تست 163–189)", "linear": "", "inv": "موجودی ف۵ چندکالایی (تست 39–40)", "anki": "ارشد: 17 جدید (341–357) + مرور", "reading": "تخصصی صنایع (پاسخ+تحلیل): برنامه‌ریزی تولید"}, {"day": 57, "date": "2027-02-15", "weekday": "دوشنبه", "month": 2, "week": 9, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس جبر خطی جامع (امید زندی) — جلسه 20/۲۰ (۱.۲۵x)", "inv": "طرح‌ریزی ف۶ تعداد ماشین (۱۱٪) (تست 53–78)", "anki": "ارشد: 17 جدید (358–374) + مرور", "reading": "تخصصی صنایع (متن+نکات): مدیریت موجودی"}, {"day": 58, "date": "2027-02-16", "weekday": "سه‌شنبه", "month": 2, "week": 9, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۶ دوگان (تست 190–199)", "linear": "", "inv": "موجودی ف۶ دارای محدودیت (مرور 2ص جزوه + تست 1–19)", "anki": "ارشد: 17 جدید (375–391) + مرور", "reading": "تخصصی صنایع (پاسخ+تحلیل): طرح‌ریزی و جانمایی"}, {"day": 59, "date": "2027-02-17", "weekday": "چهارشنبه", "month": 2, "week": 9, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس مرور و حل مساله جبر خطی — بخش ضعف 1/۶", "inv": "طرح‌ریزی ف۶ تعداد ماشین (۱۱٪) (تست 79–104)", "anki": "ارشد: 17 جدید (392–408) + مرور", "reading": "تخصصی صنایع (متن+نکات): کنترل کیفیت آماری"}, {"day": 60, "date": "2027-02-18", "weekday": "پنجشنبه", "month": 2, "week": 9, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۷ تحلیل حساسیت (مرور 2ص جزوه + تست 1–27)", "linear": "", "inv": "موجودی ف۶ دارای محدودیت (تست 20–38)", "anki": "ارشد: 17 جدید (409–425) + مرور", "reading": "تخصصی صنایع (پاسخ+تحلیل): برنامه‌ریزی پروژه"}, {"day": 61, "date": "2027-02-19", "weekday": "جمعه", "month": 3, "week": 9, "dayType": "مرور جمعه", "or": "", "linear": "", "inv": "مرور تست‌های ستاره‌دار و دفترچه خطاهای هفته (بدون مبحث جدید)", "anki": "مرور خالص Anki (TOEFL: 451/451 · ارشد: 425/699)", "reading": "مرور دفترچه خطاهای درک مطلب"}, {"day": 62, "date": "2027-02-20", "weekday": "شنبه", "month": 3, "week": 9, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس مرور و حل مساله جبر خطی — بخش ضعف 2/۶", "inv": "طرح‌ریزی ف۶ تعداد ماشین (۱۱٪) (تست 105–116)", "anki": "ارشد: 17 جدید (426–442) + مرور", "reading": "۱–۲ متن مدیریت+۷لغت (۱۳۹۶) بی‌زمان"}, {"day": 63, "date": "2027-02-21", "weekday": "یکشنبه", "month": 3, "week": 9, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۷ تحلیل حساسیت (تست 28–54)", "linear": "", "inv": "موجودی ف۷ تغییر پارامترها (مرور 1ص جزوه + تست 1–19)", "anki": "ارشد: 17 جدید (443–459) + مرور", "reading": "۱–۲ متن صنایع (۱۳۹۷) بی‌زمان"}, {"day": 64, "date": "2027-02-22", "weekday": "دوشنبه", "month": 3, "week": 10, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس مرور و حل مساله جبر خطی — بخش ضعف 3/۶", "inv": "طرح‌ریزی ف۸ خط تولید (۸٪) (مرور 5ص جزوه + تست 1–26)", "anki": "ارشد: 17 جدید (460–476) + مرور", "reading": "۱–۲ متن مدیریت+۷لغت (۱۳۹۸) بی‌زمان"}, {"day": 65, "date": "2027-02-23", "weekday": "سه‌شنبه", "month": 3, "week": 10, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۷ تحلیل حساسیت (تست 55–81)", "linear": "", "inv": "موجودی ف۷ تغییر پارامترها (تست 20–38)", "anki": "ارشد: 17 جدید (477–493) + مرور", "reading": "۱–۲ متن صنایع (۱۳۹۹) بی‌زمان"}, {"day": 66, "date": "2027-02-24", "weekday": "چهارشنبه", "month": 3, "week": 10, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس مرور و حل مساله جبر خطی — بخش ضعف 4/۶", "inv": "طرح‌ریزی ف۸ خط تولید (۸٪) (تست 27–52)", "anki": "ارشد: 17 جدید (494–510) + مرور", "reading": "۱–۲ متن مدیریت+۷لغت (۱۴۰۰) بی‌زمان"}, {"day": 67, "date": "2027-02-25", "weekday": "پنجشنبه", "month": 3, "week": 10, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۷ تحلیل حساسیت (تست 82–102)", "linear": "", "inv": "موجودی ف۷ تغییر پارامترها (تست 39–53)", "anki": "ارشد: 17 جدید (511–527) + مرور", "reading": "۱–۲ متن صنایع (۱۴۰۱) بی‌زمان"}, {"day": 68, "date": "2027-02-26", "weekday": "جمعه", "month": 3, "week": 10, "dayType": "مرور جمعه", "or": "", "linear": "", "inv": "مرور تست‌های ستاره‌دار و دفترچه خطاهای هفته (بدون مبحث جدید)", "anki": "مرور خالص Anki (TOEFL: 451/451 · ارشد: 527/699)", "reading": "مرور دفترچه خطاهای درک مطلب"}, {"day": 69, "date": "2027-02-27", "weekday": "شنبه", "month": 3, "week": 10, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس مرور و حل مساله جبر خطی — بخش ضعف 5/۶", "inv": "طرح‌ریزی ف۸ خط تولید (۸٪) (تست 53–78)", "anki": "ارشد: 17 جدید (528–544) + مرور", "reading": "۱–۲ متن صنایع (۱۴۰۳) بی‌زمان"}, {"day": 70, "date": "2027-02-28", "weekday": "یکشنبه", "month": 3, "week": 10, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۸ حمل‌ونقل/تخصیص (مرور 7ص جزوه + تست 1–27)", "linear": "", "inv": "موجودی ف۸ احتمالی تک‌دوره‌ای (مرور 2ص جزوه + تست 1–19)", "anki": "ارشد: 17 جدید (545–561) + مرور", "reading": "۱–۲ متن مدیریت+۷لغت (۱۴۰۴) بی‌زمان"}, {"day": 71, "date": "2027-03-01", "weekday": "دوشنبه", "month": 3, "week": 11, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس مرور و حل مساله جبر خطی — بخش ضعف 6/۶", "inv": "طرح‌ریزی ف۸ خط تولید (۸٪) (تست 79–87)", "anki": "ارشد: 17 جدید (562–578) + مرور", "reading": "۱–۲ متن صنایع (۱۴۰۵) بی‌زمان"}, {"day": 72, "date": "2027-03-02", "weekday": "سه‌شنبه", "month": 3, "week": 11, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۸ حمل‌ونقل/تخصیص (تست 28–54)", "linear": "", "inv": "موجودی ف۸ احتمالی تک‌دوره‌ای (تست 20–31)", "anki": "ارشد: 17 جدید (579–595) + مرور", "reading": "۱–۲ متن مدیریت+۷لغت (۱۳۹۵) بی‌زمان"}, {"day": 73, "date": "2027-03-03", "weekday": "چهارشنبه", "month": 3, "week": 11, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس حل تست کنکور ارشد (بابایی) — پارت 1/۸", "inv": "طرح‌ریزی ف۳ استقرار (۷٪) (مرور 4ص جزوه + تست 1–26)", "anki": "ارشد: 17 جدید (596–612) + مرور", "reading": "۱–۲ متن صنایع (۱۳۹۶) بی‌زمان"}, {"day": 74, "date": "2027-03-04", "weekday": "پنجشنبه", "month": 3, "week": 11, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۸ حمل‌ونقل/تخصیص (تست 55–81)", "linear": "", "inv": "موجودی ف۹ احتمالی چنددوره‌ای (مرور 2ص جزوه + تست 1–19)", "anki": "ارشد: 17 جدید (613–629) + مرور", "reading": "۱–۲ متن مدیریت+۷لغت (۱۳۹۷) بی‌زمان"}, {"day": 75, "date": "2027-03-05", "weekday": "جمعه", "month": 3, "week": 11, "dayType": "مرور جمعه", "or": "", "linear": "", "inv": "مرور تست‌های ستاره‌دار و دفترچه خطاهای هفته (بدون مبحث جدید)", "anki": "مرور خالص Anki (TOEFL: 451/451 · ارشد: 629/699)", "reading": "مرور دفترچه خطاهای درک مطلب"}, {"day": 76, "date": "2027-03-06", "weekday": "شنبه", "month": 3, "week": 11, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس حل تست کنکور ارشد (بابایی) — پارت 2/۸", "inv": "طرح‌ریزی ف۳ استقرار (۷٪) (تست 27–52)", "anki": "ارشد: 17 جدید (630–646) + مرور", "reading": "۲ متن صنایع (۱۳۹۹) ۷–۸د/متن"}, {"day": 77, "date": "2027-03-07", "weekday": "یکشنبه", "month": 3, "week": 11, "dayType": "زوج A: تحقیق + موجودی", "or": "OR1 ف۸ حمل‌ونقل/تخصیص (تست 82–94)", "linear": "", "inv": "موجودی ف۹ احتمالی چنددوره‌ای (تست 20–38)", "anki": "ارشد: 17 جدید (647–663) + مرور", "reading": "۲ متن صنایع (۱۴۰۰) ۷–۸د/متن"}, {"day": 78, "date": "2027-03-08", "weekday": "دوشنبه", "month": 3, "week": 12, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس حل تست کنکور ارشد (بابایی) — پارت 3/۸", "inv": "طرح‌ریزی ف۳ استقرار (۷٪) (تست 53–77)", "anki": "ارشد: 17 جدید (664–680) + مرور", "reading": "۲ متن مدیریت+۷لغت (۱۴۰۱) ۷–۸د/متن"}, {"day": 79, "date": "2027-03-09", "weekday": "سه‌شنبه", "month": 3, "week": 12, "dayType": "زوج A: تحقیق + موجودی", "or": "OR2 ف۱ عدد صحیح (IP) (مرور 18ص جزوه + تست 1–27)", "linear": "", "inv": "موجودی ف۹ احتمالی چنددوره‌ای (تست 39–57)", "anki": "ارشد: 17 جدید (681–697) + مرور", "reading": "۲ متن صنایع (۱۴۰۲) ۷–۸د/متن"}, {"day": 80, "date": "2027-03-10", "weekday": "چهارشنبه", "month": 3, "week": 12, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس حل تست کنکور ارشد (بابایی) — پارت 4/۸", "inv": "طرح‌ریزی ف۷ نیروی انسانی (۶٪) (مرور 3ص جزوه + تست 1–26)", "anki": "ارشد: 2 جدید (698–699) + مرور", "reading": "۲ متن صنایع (۱۴۰۳) ۷–۸د/متن"}, {"day": 81, "date": "2027-03-11", "weekday": "پنجشنبه", "month": 3, "week": 12, "dayType": "زوج A: تحقیق + موجودی", "or": "OR2 ف۱ عدد صحیح (IP) (تست 28–54)", "linear": "", "inv": "موجودی ف۹ احتمالی چنددوره‌ای (تست 58–76)", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "۲ متن مدیریت+۷لغت (۱۴۰۴) ۷–۸د/متن"}, {"day": 82, "date": "2027-03-12", "weekday": "جمعه", "month": 3, "week": 12, "dayType": "مرور جمعه", "or": "", "linear": "", "inv": "مرور تست‌های ستاره‌دار و دفترچه خطاهای هفته (بدون مبحث جدید)", "anki": "مرور خالص Anki (TOEFL: 451/451 · ارشد: 699/699)", "reading": "مرور دفترچه خطاهای درک مطلب"}, {"day": 83, "date": "2027-03-13", "weekday": "شنبه", "month": 3, "week": 12, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس حل تست کنکور ارشد (بابایی) — پارت 5/۸", "inv": "طرح‌ریزی ف۷ نیروی انسانی (۶٪) (تست 27–52)", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "۲ متن صنایع (۱۳۹۵) ۷–۸د/متن"}, {"day": 84, "date": "2027-03-14", "weekday": "یکشنبه", "month": 3, "week": 12, "dayType": "زوج A: تحقیق + موجودی", "or": "OR2 ف۱ عدد صحیح (IP) (تست 55–81)", "linear": "", "inv": "موجودی ف۹ احتمالی چنددوره‌ای (تست 77–95)", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "۲ متن مدیریت+۷لغت (۱۳۹۶) ۷–۸د/متن"}, {"day": 85, "date": "2027-03-15", "weekday": "دوشنبه", "month": 3, "week": 13, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس حل تست کنکور ارشد (بابایی) — پارت 6/۸", "inv": "طرح‌ریزی ف۷ نیروی انسانی (۶٪) (تست 53–71)", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "۲ متن صنایع (۱۳۹۷) ۷–۸د/متن"}, {"day": 86, "date": "2027-03-16", "weekday": "سه‌شنبه", "month": 3, "week": 13, "dayType": "زوج A: تحقیق + موجودی", "or": "OR2 ف۱ عدد صحیح (IP) (تست 82–108)", "linear": "", "inv": "موجودی ف۹ احتمالی چنددوره‌ای (تست 96–114)", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "۲ متن صنایع (۱۳۹۸) ۷–۸د/متن"}, {"day": 87, "date": "2027-03-17", "weekday": "چهارشنبه", "month": 3, "week": 13, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس حل تست کنکور ارشد (بابایی) — پارت 7/۸", "inv": "طرح‌ریزی ف۵ انتخاب ماشین (۵٪) (مرور 4ص جزوه + تست 1–26)", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "۲ متن مدیریت+۷لغت (۱۳۹۹) ۷–۸د/متن"}, {"day": 88, "date": "2027-03-18", "weekday": "پنجشنبه", "month": 3, "week": 13, "dayType": "زوج A: تحقیق + موجودی", "or": "OR2 ف۱ عدد صحیح (IP) (تست 109–124)", "linear": "", "inv": "موجودی ف۹ احتمالی چنددوره‌ای (تست 115–133)", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "۲ متن صنایع (۱۴۰۰) ۷–۸د/متن"}, {"day": 89, "date": "2027-03-19", "weekday": "جمعه", "month": 3, "week": 13, "dayType": "مرور جمعه", "or": "", "linear": "", "inv": "مرور تست‌های ستاره‌دار و دفترچه خطاهای هفته (بدون مبحث جدید)", "anki": "مرور خالص Anki (TOEFL: 451/451 · ارشد: 699/699)", "reading": "مرور دفترچه خطاهای درک مطلب"}, {"day": 90, "date": "2027-03-20", "weekday": "شنبه", "month": 3, "week": 13, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس حل تست کنکور ارشد (بابایی) — پارت 8/۸", "inv": "طرح‌ریزی ف۵ انتخاب ماشین (۵٪) (تست 27–52)", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "۲ متن مدیریت+۷لغت (۱۴۰۲) ۷–۸د/متن"}, {"day": 91, "date": "2027-03-21", "weekday": "یکشنبه", "month": 4, "week": 13, "dayType": "زوج A: تحقیق + موجودی", "or": "OR2 ف۲ غیرخطی (NLP) (مرور 8ص جزوه + تست 1–27)", "linear": "", "inv": "موجودی ف۹ احتمالی چنددوره‌ای (تست 134–147)", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "شبیه‌سازی ۲۲ سؤال: صنایع (۱۳۹۵) ۲۵–۳۰د"}, {"day": 92, "date": "2027-03-22", "weekday": "دوشنبه", "month": 4, "week": 14, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس NLP ارشد/دکتری + مبانی تحدب — پارت 1/۴ (ف۸–۹)", "inv": "طرح‌ریزی ف۵ انتخاب ماشین (۵٪) (تست 53–72)", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "تحلیل آزمون دیروز + ۱ متن ضعیف‌تر"}, {"day": 93, "date": "2027-03-23", "weekday": "سه‌شنبه", "month": 4, "week": 14, "dayType": "زوج A: تحقیق + موجودی", "or": "OR2 ف۲ غیرخطی (NLP) (تست 28–54)", "linear": "", "inv": "موجودی ف۱۱ پیش‌بینی (مرور 1ص جزوه + تست 1–19)", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "شبیه‌سازی ۲۲ سؤال: مدیریت (۱۳۹۶) ۲۵–۳۰د"}, {"day": 94, "date": "2027-03-24", "weekday": "چهارشنبه", "month": 4, "week": 14, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس NLP ارشد/دکتری + مبانی تحدب — پارت 2/۴ (ف۸–۹)", "inv": "طرح‌ریزی ف۲ محصول/ظرفیت (۴٪) (مرور 5ص جزوه + تست 1–26)", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "تحلیل آزمون دیروز + ۱ متن ضعیف‌تر"}, {"day": 95, "date": "2027-03-25", "weekday": "پنجشنبه", "month": 4, "week": 14, "dayType": "زوج A: تحقیق + موجودی", "or": "OR2 ف۲ غیرخطی (NLP) (تست 55–81)", "linear": "", "inv": "موجودی ف۱۱ پیش‌بینی (تست 20–37)", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "شبیه‌سازی ۲۲ سؤال: صنایع (۱۳۹۷) ۲۵–۳۰د"}, {"day": 96, "date": "2027-03-26", "weekday": "جمعه", "month": 4, "week": 14, "dayType": "مرور جمعه", "or": "", "linear": "", "inv": "مرور تست‌های ستاره‌دار و دفترچه خطاهای هفته (بدون مبحث جدید)", "anki": "مرور خالص Anki (TOEFL: 451/451 · ارشد: 699/699)", "reading": "مرور سبک غلط‌های شبیه‌سازی + استراحت"}, {"day": 97, "date": "2027-03-27", "weekday": "شنبه", "month": 4, "week": 14, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس NLP ارشد/دکتری + مبانی تحدب — پارت 3/۴ (ف۸–۹)", "inv": "طرح‌ریزی ف۲ محصول/ظرفیت (۴٪) (تست 27–52)", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "تحلیل آزمون دیروز + ۱ متن ضعیف‌تر"}, {"day": 98, "date": "2027-03-28", "weekday": "یکشنبه", "month": 4, "week": 14, "dayType": "زوج A: تحقیق + موجودی", "or": "OR2 ف۲ غیرخطی (NLP) (تست 82–108)", "linear": "", "inv": "شبیه‌سازی ۱۵ تست موجودی (۱۳۹۹) + تحلیل", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "شبیه‌سازی ۲۲ سؤال: مدیریت (۱۳۹۸) ۲۵–۳۰د"}, {"day": 99, "date": "2027-03-29", "weekday": "دوشنبه", "month": 4, "week": 15, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "فرادرس NLP ارشد/دکتری + مبانی تحدب — پارت 4/۴ (ف۸–۹)", "inv": "طرح‌ریزی ف۲ محصول/ظرفیت (۴٪) (تست 53–69)", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "تحلیل آزمون دیروز + ۱ متن ضعیف‌تر"}, {"day": 100, "date": "2027-03-30", "weekday": "سه‌شنبه", "month": 4, "week": 15, "dayType": "زوج A: تحقیق + موجودی", "or": "OR2 ف۲ غیرخطی (NLP) (تست 109–135)", "linear": "", "inv": "شبیه‌سازی ۱۵ تست موجودی (۱۴۰۰) + تحلیل", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "شبیه‌سازی ۲۲ سؤال: صنایع (۱۳۹۹) ۲۵–۳۰د"}, {"day": 101, "date": "2027-03-31", "weekday": "چهارشنبه", "month": 4, "week": 15, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "جبر خطی: تست زمان‌دار (۱۵ سؤال محاسباتی/کنکوری) + تحلیل", "inv": "شبیه‌سازی ۱۵ تست طرح‌ریزی (۱۴۰۱) + تحلیل", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "تحلیل آزمون دیروز + ۱ متن ضعیف‌تر"}, {"day": 102, "date": "2027-04-01", "weekday": "پنجشنبه", "month": 4, "week": 15, "dayType": "زوج A: تحقیق + موجودی", "or": "OR2 ف۲ غیرخطی (NLP) (تست 136–150)", "linear": "", "inv": "شبیه‌سازی ۱۵ تست موجودی (۱۴۰۱) + تحلیل", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "شبیه‌سازی ۲۲ سؤال: مدیریت (۱۴۰۰) ۲۵–۳۰د"}, {"day": 103, "date": "2027-04-02", "weekday": "جمعه", "month": 4, "week": 15, "dayType": "مرور جمعه", "or": "", "linear": "", "inv": "مرور تست‌های ستاره‌دار و دفترچه خطاهای هفته (بدون مبحث جدید)", "anki": "مرور خالص Anki (TOEFL: 451/451 · ارشد: 699/699)", "reading": "مرور سبک غلط‌های شبیه‌سازی + استراحت"}, {"day": 104, "date": "2027-04-03", "weekday": "شنبه", "month": 4, "week": 15, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "جبر خطی: تست زمان‌دار (۱۵ سؤال محاسباتی/کنکوری) + تحلیل", "inv": "شبیه‌سازی ۱۵ تست طرح‌ریزی (۱۴۰۲) + تحلیل", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "تحلیل آزمون دیروز + ۱ متن ضعیف‌تر"}, {"day": 105, "date": "2027-04-04", "weekday": "یکشنبه", "month": 4, "week": 15, "dayType": "زوج A: تحقیق + موجودی", "or": "شبیه‌سازی ۲۰ تست OR (۱۴۰۲) در ۳۵–۴۰د", "linear": "", "inv": "شبیه‌سازی ۱۵ تست موجودی (۱۴۰۲) + تحلیل", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "شبیه‌سازی ۲۲ سؤال: صنایع (۱۴۰۱) ۲۵–۳۰د"}, {"day": 106, "date": "2027-04-05", "weekday": "دوشنبه", "month": 4, "week": 16, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "جبر خطی: تست زمان‌دار (۱۵ سؤال محاسباتی/کنکوری) + تحلیل", "inv": "شبیه‌سازی ۱۵ تست طرح‌ریزی (۱۴۰۳) + تحلیل", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "تحلیل آزمون دیروز + ۱ متن ضعیف‌تر"}, {"day": 107, "date": "2027-04-06", "weekday": "سه‌شنبه", "month": 4, "week": 16, "dayType": "زوج A: تحقیق + موجودی", "or": "شبیه‌سازی ۲۰ تست OR (۱۴۰۳) در ۳۵–۴۰د", "linear": "", "inv": "شبیه‌سازی ۱۵ تست موجودی (۱۴۰۳) + تحلیل", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "شبیه‌سازی ۲۲ سؤال: مدیریت (۱۴۰۲) ۲۵–۳۰د"}, {"day": 108, "date": "2027-04-07", "weekday": "چهارشنبه", "month": 4, "week": 16, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "جبر خطی: تست زمان‌دار (۱۵ سؤال محاسباتی/کنکوری) + تحلیل", "inv": "شبیه‌سازی ۱۵ تست طرح‌ریزی (۱۴۰۴) + تحلیل", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "تحلیل آزمون دیروز + ۱ متن ضعیف‌تر"}, {"day": 109, "date": "2027-04-08", "weekday": "پنجشنبه", "month": 4, "week": 16, "dayType": "زوج A: تحقیق + موجودی", "or": "شبیه‌سازی ۲۰ تست OR (۱۴۰۴) در ۳۵–۴۰د", "linear": "", "inv": "شبیه‌سازی ۱۵ تست موجودی (۱۴۰۴) + تحلیل", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "شبیه‌سازی ۲۲ سؤال: صنایع (۱۴۰۳) ۲۵–۳۰د"}, {"day": 110, "date": "2027-04-09", "weekday": "جمعه", "month": 4, "week": 16, "dayType": "مرور جمعه", "or": "", "linear": "", "inv": "مرور تست‌های ستاره‌دار و دفترچه خطاهای هفته (بدون مبحث جدید)", "anki": "مرور خالص Anki (TOEFL: 451/451 · ارشد: 699/699)", "reading": "مرور سبک غلط‌های شبیه‌سازی + استراحت"}, {"day": 111, "date": "2027-04-10", "weekday": "شنبه", "month": 4, "week": 16, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "جبر خطی: تست زمان‌دار (۱۵ سؤال محاسباتی/کنکوری) + تحلیل", "inv": "شبیه‌سازی ۱۵ تست طرح‌ریزی (۱۴۰۵) + تحلیل", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "تحلیل آزمون دیروز + ۱ متن ضعیف‌تر"}, {"day": 112, "date": "2027-04-11", "weekday": "یکشنبه", "month": 4, "week": 16, "dayType": "زوج A: تحقیق + موجودی", "or": "شبیه‌سازی ۲۰ تست OR (۱۴۰۵) در ۳۵–۴۰د", "linear": "", "inv": "شبیه‌سازی ۱۵ تست موجودی (۱۴۰۵) + تحلیل", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "شبیه‌سازی ۲۲ سؤال: مدیریت (۱۴۰۴) ۲۵–۳۰د"}, {"day": 113, "date": "2027-04-12", "weekday": "دوشنبه", "month": 4, "week": 17, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "جبر خطی: تست زمان‌دار (۱۵ سؤال محاسباتی/کنکوری) + تحلیل", "inv": "شبیه‌سازی ۱۵ تست طرح‌ریزی (۱۳۹۵) + تحلیل", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "تحلیل آزمون دیروز + ۱ متن ضعیف‌تر"}, {"day": 114, "date": "2027-04-13", "weekday": "سه‌شنبه", "month": 4, "week": 17, "dayType": "زوج A: تحقیق + موجودی", "or": "شبیه‌سازی ۲۰ تست OR (۱۳۹۵) در ۳۵–۴۰د", "linear": "", "inv": "شبیه‌سازی ۱۵ تست موجودی (۱۳۹۵) + تحلیل", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "شبیه‌سازی ۲۲ سؤال: صنایع (۱۴۰۵) ۲۵–۳۰د"}, {"day": 115, "date": "2027-04-14", "weekday": "چهارشنبه", "month": 4, "week": 17, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "جبر خطی: تست زمان‌دار (۱۵ سؤال محاسباتی/کنکوری) + تحلیل", "inv": "شبیه‌سازی ۱۵ تست طرح‌ریزی (۱۳۹۶) + تحلیل", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "تحلیل آزمون دیروز + ۱ متن ضعیف‌تر"}, {"day": 116, "date": "2027-04-15", "weekday": "پنجشنبه", "month": 4, "week": 17, "dayType": "زوج A: تحقیق + موجودی", "or": "شبیه‌سازی ۲۰ تست OR (۱۳۹۶) در ۳۵–۴۰د", "linear": "", "inv": "شبیه‌سازی ۱۵ تست موجودی (۱۳۹۶) + تحلیل", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "شبیه‌سازی ۲۲ سؤال: صنایع (۱۳۹۵) ۲۵–۳۰د"}, {"day": 117, "date": "2027-04-16", "weekday": "جمعه", "month": 4, "week": 17, "dayType": "مرور جمعه", "or": "", "linear": "", "inv": "مرور تست‌های ستاره‌دار و دفترچه خطاهای هفته (بدون مبحث جدید)", "anki": "مرور خالص Anki (TOEFL: 451/451 · ارشد: 699/699)", "reading": "مرور سبک غلط‌های شبیه‌سازی + استراحت"}, {"day": 118, "date": "2027-04-17", "weekday": "شنبه", "month": 4, "week": 17, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "جبر خطی: مرور برگ فرمول‌ها", "inv": "طرح‌ریزی: مرور فرمول‌های ف۱۴، ف۱۳، ف۱۲، ف۶", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "مرور آرام دفترچه خطاها و لغات علامت‌دار"}, {"day": 119, "date": "2027-04-18", "weekday": "یکشنبه", "month": 4, "week": 17, "dayType": "زوج A: تحقیق + موجودی", "or": "OR: مرور آرام فرمول‌ها و تست‌های ستاره‌دار", "linear": "", "inv": "موجودی: مرور فرمول‌های EOQ/EPQ/تخفیف/احتمالی", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "مرور آرام دفترچه خطاها و لغات علامت‌دار"}, {"day": 120, "date": "2027-04-19", "weekday": "دوشنبه", "month": 4, "week": 18, "dayType": "زوج B: طرح‌ریزی + جبر خطی", "or": "", "linear": "جبر خطی: مرور برگ فرمول‌ها", "inv": "طرح‌ریزی: مرور فرمول‌های ف۱۴، ف۱۳، ف۱۲، ف۶", "anki": "۰ جدید (مرور خالص Anki + لغات تست)", "reading": "مرور آرام دفترچه خطاها و لغات علامت‌دار"}];
+    const KK_SUBJECTS = [
+      { key: "or", label: "تحقیق در عملیات (ضریب ۳)", color: "bg-[#EAF2EF] border-[#3D6B5E]" },
+      { key: "linear", label: "جبر خطی / فرادرس (ضریب ۲)", color: "bg-[#E8E2F4] border-[#3C2A63]" },
+      { key: "inv", label: "موجودی / طرح‌ریزی (ضریب ۲)", color: "bg-[#FFF3CD] border-[#C89B3C]" },
+      { key: "anki", label: "زبان: Anki (ضریب ۲)", color: "bg-[#D9EEF3] border-[#164E63]" },
+      { key: "reading", label: "زبان: ریدینگ / تست", color: "bg-[#FCE8E6] border-[#B94A48]" }
+    ];
+    let activeKkSub = "daily";
+    let activeKkDay = 1;
+
+    function ensureKonkoor(pid) {
+      const p = curProfile(pid);
+      if (!p.konkoor) p.konkoor = { days: {} };
+      if (!p.konkoor.days) p.konkoor.days = {};
+      return p.konkoor;
+    }
+
+    function getKkDayState(dayNum, pid) {
+      const kk = ensureKonkoor(pid);
+      if (!kk.days[dayNum]) kk.days[dayNum] = { done: {}, correct: "", wrong: "", blank: "", hours: "", notes: "" };
+      return kk.days[dayNum];
+    }
+
+    function getKkTodayDayNum() {
+      const tIso = getTodayIso();
+      const found = KONKOOR_PLAN.find(d => d.date === tIso);
+      if (found) return found.day;
+      if (tIso < KONKOOR_START_ISO) return 1;
+      return 120;
+    }
+
+    function calcKkDayPct(st) {
+      const c = Number(st.correct) || 0, w = Number(st.wrong) || 0, b = Number(st.blank) || 0;
+      const tot = c + w + b;
+      if (tot <= 0) return { acc: 0, pct: 0, tot: 0 };
+      return {
+        tot,
+        acc: ((c / tot) * 100),
+        pct: (((c * 3 - w) / (tot * 3)) * 100)
+      };
+    }
+
+    function getKkActiveSubjects(dObj) {
+      if (!dObj) return KK_SUBJECTS;
+      return KK_SUBJECTS.filter(s => {
+        if (s.key === "or") return Boolean(dObj.or && dObj.or.trim());
+        if (s.key === "linear") return Boolean(dObj.linear && dObj.linear.trim());
+        return true;
+      });
+    }
+
+    function getKkAnkiNewCount(dObj) {
+      if (!dObj || !dObj.anki) return 0;
+      const m = String(dObj.anki).match(/(\d+)\s*جدید/);
+      return m ? parseInt(m[1], 10) : 0;
+    }
+
+    function getAnkiStatsUpTo(maxDay = 120) {
+      // TOEFL: 451 words (days 1-31 non-Fridays), Arshad: 699 words (days 32-80 non-Fridays) = 1150 total
+      let toefl = 0, arshad = 0;
+      const kk = ensureKonkoor();
+      for (const d of KONKOOR_PLAN) {
+        if (d.day > maxDay) break;
+        const st = kk.days[d.day];
+        if (!st || !st.done || !st.done.anki) continue;
+        const n = getKkAnkiNewCount(d);
+        if (n <= 0) continue;
+        if (String(d.anki).includes("TOEFL")) toefl += n;
+        else arshad += n;
+      }
+      toefl = Math.min(451, toefl);
+      arshad = Math.min(699, arshad);
+      return { toefl, arshad, total: toefl + arshad };
+    }
+
+    function getAnkiCumulativeUpTo(dayNum) {
+      return getAnkiStatsUpTo(dayNum).total;
+    }
+
+    function syncKkSummaryTask(dayNum) {
+      const d = KONKOOR_PLAN[dayNum - 1];
+      if (!d) return;
+      const st = getKkDayState(dayNum);
+      const actSubs = getKkActiveSubjects(d);
+      const doneCnt = actSubs.filter(s => Boolean(st.done[s.key])).length;
+      const key = `${d.date}::Konkoor::انجام برنامه کنکور امروز`;
+      if (doneCnt === actSubs.length && actSubs.length > 0) curProfile().statuses[key] = "Done";
+      else if (doneCnt > 0) curProfile().statuses[key] = "Partial";
+    }
+
+    function renderKonkoor() {
+      const kk = ensureKonkoor();
+      // Populate day select once
+      const sel = document.getElementById("kkDaySelect");
+      if (sel && sel.options.length === 0) {
+        sel.innerHTML = KONKOOR_PLAN.map(d => `<option value="${d.day}">روز ${d.day} (${d.weekday}) — ${d.date}</option>`).join("");
+        activeKkDay = getKkTodayDayNum();
+      }
+      if (sel) sel.value = String(activeKkDay);
+
+      const wkSel = document.getElementById("kkFilterWeek");
+      if (wkSel && wkSel.options.length === 1) {
+        const wks = Array.from(new Set(KONKOOR_PLAN.map(d => d.week)));
+        wks.forEach(w => { const o = document.createElement("option"); o.value = String(w); o.textContent = `هفته ${w}`; wkSel.appendChild(o); });
+      }
+
+      // Overall & Anki Progress (using exact scheduled tasks per day = 454 total)
+      let doneTasks = 0, totalScheduled = 0, fullDays = 0;
+      KONKOOR_PLAN.forEach(d => {
+        const st = kk.days[d.day] || { done: {} };
+        const actSubs = getKkActiveSubjects(d);
+        totalScheduled += actSubs.length;
+        const cnt = actSubs.filter(s => st.done && st.done[s.key]).length;
+        doneTasks += cnt;
+        if (cnt === actSubs.length && actSubs.length > 0) fullDays++;
+      });
+      const ovPct = totalScheduled ? (doneTasks / totalScheduled) * 100 : 0;
+      const ankiSt = getAnkiStatsUpTo(120);
+      document.getElementById("kkDayCountBadge").textContent = `روز ${activeKkDay} / 120`;
+      document.getElementById("kkRemainBadge").textContent = `${Math.max(0, 120 - fullDays)} روز باقی‌مانده`;
+      document.getElementById("kkOverallPctTxt").textContent = `${ovPct.toFixed(1)}% (${doneTasks}/${totalScheduled})`;
+      document.getElementById("kkOverallBar").style.width = `${ovPct.toFixed(1)}%`;
+      document.getElementById("kkAnkiPctTxt").textContent = `${ankiSt.total} / 1150 (T:${ankiSt.toefl} · ا:${ankiSt.arshad})`;
+      document.getElementById("kkAnkiBar").style.width = `${Math.min(100, (ankiSt.total / 1150) * 100).toFixed(1)}%`;
+
+      // Sub-tab toggling
+      document.querySelectorAll(".kk-sub-btn").forEach(b => {
+        const act = b.dataset.kkSub === activeKkSub;
+        b.className = "kk-sub-btn px-3 py-1.5 text-xs font-bold rounded-xl " + (act ? "bg-[#1E3A34] text-white" : "bg-gray-100 text-gray-700");
+      });
+      document.querySelectorAll(".kk-sub-panel").forEach(p => p.classList.toggle("hidden", p.id !== "kk-sub-" + activeKkSub));
+
+      // Daily view
+      const dObj = KONKOOR_PLAN[activeKkDay - 1];
+      const st = getKkDayState(activeKkDay);
+      document.getElementById("kkDailyMetaBadge").textContent = `${dObj.weekday} • ${dObj.dayType} • ماه ${dObj.month} هـ${dObj.week} • ${dObj.date}`;
+      const actSubs = getKkActiveSubjects(dObj);
+      document.getElementById("kkDailyCards").innerHTML = actSubs.map(sub => {
+        const checked = Boolean(st.done[sub.key]);
+        let label = sub.label;
+        if (sub.key === "inv") {
+          if (dObj.dayType.includes("فقط طرح")) label = "طرح‌ریزی واحدهای صنعتی (ضریب ۲)";
+          else if (dObj.dayType.includes("مرور جمعه")) label = "مرور جمعه (بدون مبحث جدید)";
+          else if (dObj.dayType.includes("زوج A")) label = "موجودی و انبار (ضریب ۲)";
+          else if (dObj.dayType.includes("زوج B")) label = "طرح‌ریزی واحدهای صنعتی (ضریب ۲)";
+        }
+        return `<label class="card-surface flex items-start gap-3 p-3.5 rounded-2xl border shadow-sm cursor-pointer transition ${checked ? "bg-[#D1E7DD]/60 border-[#198754]" : "bg-white border-gray-200"}">
+          <input type="checkbox" data-kk-subkey="${sub.key}" ${checked ? "checked" : ""} class="w-5 h-5 mt-0.5 accent-[#1E3A34] shrink-0" />
+          <div class="flex-1 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-[#1E3A34]">${label}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${checked ? "bg-[#198754] text-white" : "bg-gray-100 text-gray-600"}">${checked ? "انجام شد ✓" : "در انتظار"}</span>
+            </div>
+            <div class="text-xs leading-relaxed">${escapeHtml(dObj[sub.key])}</div>
+          </div>
+        </label>`;
+      }).join("");
+
+      const pRes = calcKkDayPct(st);
+      document.getElementById("kkDayAccBadge").textContent = `دقت: ${pRes.acc.toFixed(1)}%`;
+      document.getElementById("kkDayKonkoorPctBadge").textContent = `درصد کنکوری: ${pRes.pct.toFixed(1)}%`;
+      ["kkCorrect", "kkWrong", "kkBlank", "kkHours", "kkNotes"].forEach(id => {
+        const el = document.getElementById(id);
+        const map = { kkCorrect: "correct", kkWrong: "wrong", kkBlank: "blank", kkHours: "hours", kkNotes: "notes" };
+        if (el && document.activeElement !== el) el.value = st[map[id]] ?? "";
+      });
+
+      // 120-Day Table
+      if (activeKkSub === "table") renderKonkoorTable();
+      if (activeKkSub === "charts") renderKonkoorCharts();
+    }
+
+    function renderKonkoorTable() {
+      const kk = ensureKonkoor();
+      const fm = document.getElementById("kkFilterMonth")?.value || "";
+      const fw = document.getElementById("kkFilterWeek")?.value || "";
+      const fs = document.getElementById("kkFilterStatus")?.value || "";
+      const fq = (document.getElementById("kkFilterSearch")?.value || "").trim().toLowerCase();
+
+      const rows = KONKOOR_PLAN.filter(d => {
+        if (fm && String(d.month) !== fm) return false;
+        if (fw && String(d.week) !== fw) return false;
+        const st = kk.days[d.day] || { done: {} };
+        const actSubs = getKkActiveSubjects(d);
+        const cnt = actSubs.filter(s => st.done && st.done[s.key]).length;
+        if (fs === "done" && cnt !== actSubs.length) return false;
+        if (fs === "partial" && (cnt === 0 || cnt === actSubs.length)) return false;
+        if (fs === "pending" && cnt !== 0) return false;
+        if (fq && !(`${d.weekday} ${d.dayType} ${d.or} ${d.linear} ${d.inv} ${d.anki} ${d.reading}`).toLowerCase().includes(fq)) return false;
+        return true;
+      });
+      document.getElementById("kkTableBody").innerHTML = rows.map(d => {
+        const st = kk.days[d.day] || { done: {} };
+        const actSubs = getKkActiveSubjects(d);
+        const cnt = actSubs.filter(s => st.done && st.done[s.key]).length;
+        const bCls = cnt === actSubs.length ? "bg-[#D1E7DD] text-[#0F5132]" : cnt > 0 ? "bg-[#FFF3CD] text-[#664D03]" : "bg-gray-100 text-gray-600";
+        return `<tr class="hover:bg-[#FAF8F5] cursor-pointer" data-kk-jump="${d.day}">
+          <td class="p-2 font-bold whitespace-nowrap">روز ${d.day} (${d.weekday})<div class="text-[10px] opacity-60" dir="ltr">${d.date} • ${d.dayType}</div></td>
+          <td class="p-2">${d.or ? ((st.done.or ? "✅ " : "") + escapeHtml(d.or)) : '<span class="opacity-40">—</span>'}</td>
+          <td class="p-2">${d.linear ? ((st.done.linear ? "✅ " : "") + escapeHtml(d.linear)) : '<span class="opacity-40">—</span>'}</td>
+          <td class="p-2">${st.done.inv ? "✅ " : ""}${escapeHtml(d.inv)}</td>
+          <td class="p-2">${st.done.anki ? "✅ " : ""}${escapeHtml(d.anki)}</td>
+          <td class="p-2">${st.done.reading ? "✅ " : ""}${escapeHtml(d.reading)}</td>
+          <td class="p-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${bCls}">${cnt}/${actSubs.length}</span></td>
+        </tr>`;
+      }).join("");
+    }
+
+    function renderKonkoorCharts() {
+      const kk = ensureKonkoor();
+      let fullDays = 0, totC = 0, totW = 0, totB = 0, totH = 0, pctSum = 0, pctN = 0, cum = 0;
+      const subjDone = { or: 0, linear: 0, inv: 0, anki: 0, reading: 0 };
+      const subjTot = { or: 0, linear: 0, inv: 0, anki: 0, reading: 0 };
+      const cumArr = [], pctLabels = [], pctArr = [], hrArr = [], ankiArr = [];
+      let ankiRun = 0, streak = 0;
+      const monthDone = [0, 0, 0, 0];
+      const monthTot = [0, 0, 0, 0];
+      const weekStats = {};
+
+      KONKOOR_PLAN.forEach(d => {
+        const st = kk.days[d.day] || { done: {} };
+        const actSubs = getKkActiveSubjects(d);
+        const cnt = actSubs.filter(s => st.done && st.done[s.key]).length;
+        if (cnt === actSubs.length && actSubs.length > 0) fullDays++;
+        actSubs.forEach(s => {
+          subjTot[s.key]++;
+          if (st.done && st.done[s.key]) subjDone[s.key]++;
+        });
+        cum += cnt; cumArr.push(cum);
+        monthDone[d.month - 1] += cnt;
+        monthTot[d.month - 1] += actSubs.length;
+        if (st.done && st.done.anki) {
+          ankiRun += getKkAnkiNewCount(d);
+        }
+        ankiArr.push(Math.min(1150, ankiRun));
+        const c = Number(st.correct) || 0, w = Number(st.wrong) || 0, b = Number(st.blank) || 0;
+        totC += c; totW += w; totB += b;
+        const h = parseFloat(st.hours) || 0;
+        totH += h; hrArr.push(h);
+        const r = calcKkDayPct(st);
+        if (r.tot > 0) { pctSum += r.pct; pctN++; pctLabels.push(`ر${d.day}`); pctArr.push(Number(r.pct.toFixed(1))); }
+        if (!weekStats[d.week]) weekStats[d.week] = { tests: 0, pctSum: 0, pctN: 0 };
+        weekStats[d.week].tests += r.tot;
+        if (r.tot > 0) { weekStats[d.week].pctSum += r.pct; weekStats[d.week].pctN++; }
+      });
+      for (let i = activeKkDay; i >= 1; i--) {
+        const st = kk.days[i];
+        const actSubs = getKkActiveSubjects(KONKOOR_PLAN[i - 1]);
+        if (st && actSubs.some(s => st.done && st.done[s.key])) streak++;
+        else break;
+      }
+      document.getElementById("kkKpiDays").textContent = `${fullDays} / 120`;
+      document.getElementById("kkKpiPct").textContent = `${pctN ? (pctSum / pctN).toFixed(1) : 0}%`;
+      document.getElementById("kkKpiTests").textContent = `${totC + totW + totB}`;
+      document.getElementById("kkKpiAnki").textContent = `${Math.min(1150, ankiRun)} / 1150`;
+      document.getElementById("kkKpiHours").textContent = `${totH.toFixed(1)}h`;
+      document.getElementById("kkKpiStreak").textContent = `${streak} روز`;
+
+      const dayLabels = KONKOOR_PLAN.map(d => String(d.day));
+      drawChart("chartKkCum", "line", dayLabels, [{ label: "تکمیل‌شده تجمعی", data: cumArr, borderColor: "#1E3A34", backgroundColor: "rgba(30,58,52,0.12)", fill: true, pointRadius: 0 }]);
+      drawChart("chartKkSubjects", "bar", ["OR", "جبر خطی", "موجودی/طرح‌ریزی", "Anki", "ریدینگ/تست"], [{ label: "درصد تکمیل %", data: KK_SUBJECTS.map(s => Number(((subjDone[s.key] / Math.max(1, subjTot[s.key])) * 100).toFixed(1))), backgroundColor: ["#1E3A34", "#3C2A63", "#C89B3C", "#164E63", "#B94A48"] }], { scales: { y: { min: 0, max: 100 } } });
+      drawChart("chartKkPctTrend", "line", pctLabels.length ? pctLabels : ["-"], [{ label: "درصد کنکوری %", data: pctArr.length ? pctArr : [0], borderColor: "#198754", tension: 0.3 }], { scales: { y: { min: -33, max: 100 } } });
+      drawChart("chartKkAnki", "line", dayLabels, [{ label: "لغات Anki (TOEFL+ارشد)", data: ankiArr, borderColor: "#C89B3C", backgroundColor: "rgba(200,155,60,0.15)", fill: true, pointRadius: 0 }], { scales: { y: { min: 0, max: 1150 } } });
+      drawChart("chartKkOutcomes", "doughnut", ["درست", "غلط", "نزده"], [{ data: (totC + totW + totB) > 0 ? [totC, totW, totB] : [1, 0, 0], backgroundColor: ["#198754", "#DC3545", "#C89B3C"] }]);
+      drawChart("chartKkMonths", "bar", ["ماه ۱", "ماه ۲", "ماه ۳", "ماه ۴"], [{ label: "درصد تکمیل %", data: monthDone.map((v, i) => Number(((v / Math.max(1, monthTot[i])) * 100).toFixed(1))), backgroundColor: ["#3D6B5E", "#1E3A34", "#C89B3C", "#3C2A63"] }], { scales: { y: { min: 0, max: 100 } } });
+      drawChart("chartKkHours", "bar", dayLabels, [{ label: "ساعت مطالعه", data: hrArr, backgroundColor: "#164E63" }]);
+      const wkKeys = Object.keys(weekStats);
+      drawChart("chartKkWeeks", "bar", wkKeys.map(w => `هـ${w}`), [
+        { label: "تعداد تست", data: wkKeys.map(w => weekStats[w].tests), backgroundColor: "#3D6B5E" },
+        { label: "میانگین درصد %", data: wkKeys.map(w => weekStats[w].pctN ? Number((weekStats[w].pctSum / weekStats[w].pctN).toFixed(1)) : 0), backgroundColor: "#C89B3C" }
+      ]);
+    }
+
+    // Konkoor Events
+    document.addEventListener("click", (e) => {
+      const subBtn = e.target.closest(".kk-sub-btn");
+      if (subBtn) { activeKkSub = subBtn.dataset.kkSub; renderKonkoor(); return; }
+      if (e.target.closest("#btnKkJumpToday")) { activeKkDay = getKkTodayDayNum(); renderKonkoor(); return; }
+      if (e.target.closest("#btnKkPrevDay")) { activeKkDay = Math.max(1, activeKkDay - 1); renderKonkoor(); return; }
+      if (e.target.closest("#btnKkNextDay")) { activeKkDay = Math.min(120, activeKkDay + 1); renderKonkoor(); return; }
+      if (e.target.closest("#btnKkAllDoneDay")) {
+        const st = getKkDayState(activeKkDay);
+        KK_SUBJECTS.forEach(s => { st.done[s.key] = true; });
+        syncKkSummaryTask(activeKkDay);
+        saveState(); renderKonkoor(); showToast(`تمام ۵ درس روز ${activeKkDay} تیک خورد ✓`);
+        return;
+      }
+      const jumpRow = e.target.closest("[data-kk-jump]");
+      if (jumpRow) { activeKkDay = Number(jumpRow.dataset.kkJump); activeKkSub = "daily"; renderKonkoor(); return; }
+    });
+    document.addEventListener("change", (e) => {
+      if (e.target.id === "kkDaySelect") { activeKkDay = Number(e.target.value); renderKonkoor(); return; }
+      if (e.target.dataset.kkSubkey) {
+        const st = getKkDayState(activeKkDay);
+        st.done[e.target.dataset.kkSubkey] = e.target.checked;
+        syncKkSummaryTask(activeKkDay);
+        saveState(); renderKonkoor();
+        return;
+      }
+      if (e.target.classList.contains("kk-tbl-filter")) { renderKonkoorTable(); return; }
+    });
+    document.addEventListener("input", (e) => {
+      if (e.target.classList.contains("kk-stat-inp")) {
+        const st = getKkDayState(activeKkDay);
+        if (e.target.id === "kkCorrect") st.correct = e.target.value;
+        if (e.target.id === "kkWrong") st.wrong = e.target.value;
+        if (e.target.id === "kkBlank") st.blank = e.target.value;
+        if (e.target.id === "kkHours") st.hours = e.target.value;
+        if (e.target.id === "kkNotes") st.notes = e.target.value;
+        saveState();
+        const r = calcKkDayPct(st);
+        document.getElementById("kkDayAccBadge").textContent = `دقت: ${r.acc.toFixed(1)}%`;
+        document.getElementById("kkDayKonkoorPctBadge").textContent = `درصد کنکوری: ${r.pct.toFixed(1)}%`;
+        return;
+      }
+      if (e.target.classList.contains("kk-tbl-filter")) { renderKonkoorTable(); return; }
     });
 
     // Extra click & change listeners for v3 Trading upgrades
