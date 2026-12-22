@@ -3151,7 +3151,14 @@
     }
 
     async function syncToGoogleSheet(silent) {
-      if (!state.syncUrl) { if (!silent) showToast("ابتدا لینک Apps Script را وارد کنید"); return; }
+      const url = String(state.syncUrl || "").trim();
+      if (!url) { if (!silent) showToast("ابتدا لینک Apps Script را وارد کنید"); return; }
+      if (url.includes("/dev")) {
+        const stEl = document.getElementById("syncStatusText");
+        if (stEl) stEl.textContent = "خطا: لینک /dev مجاز نیست — از لینک نهایی /exec استفاده کنید";
+        if (!silent) showToast("از لینک /exec استفاده کنید نه /dev");
+        return;
+      }
       const pid = state.activeProfile || "pouriya";
       const meta = PROFILES_META[pid] || PROFILES_META.pouriya;
       const prof = curProfile(pid);
@@ -3211,11 +3218,35 @@
         profileState: prof
       });
       const stEl = document.getElementById("syncStatusText");
+      if (stEl && !silent) stEl.textContent = `در حال ارسال اطلاعات ${meta.name}...`;
       try {
-        await fetch(state.syncUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: payloadStr });
-        if (stEl) stEl.textContent = `ارسال پروفایل ${meta.name} انجام شد • ` + new Date().toLocaleTimeString();
-        if (!silent) showToast(`اطلاعات ${meta.name} به Google Sheets ارسال شد`);
+        await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: payloadStr });
+        if (!silent) {
+          // Verify deployment version & that the push actually landed in _AppSyncState
+          setTimeout(async () => {
+            try {
+              const vUrl = url + (url.includes("?") ? "&" : "?") + "action=pull&t=" + Date.now();
+              const check = await callJsonp(vUrl);
+              const ver = (check && check.version) ? check.version : "قدیمی";
+              const savedAt = (check && check.appSyncState && check.appSyncState.profiles && check.appSyncState.profiles[pid]) ? check.appSyncState.profiles[pid]._updatedAt : null;
+              if (ver !== "v12") {
+                if (stEl) stEl.textContent = `⚠️ هشدار: اسکریپت گوگل شیت روی نسخه ${ver} است! کد apps_script_sync.txt (v12) را Deploy → New version کنید.`;
+                showToast("هشدار: نسخه Apps Script قدیمی است (v12 را Deploy کنید)");
+              } else if (savedAt) {
+                if (stEl) stEl.textContent = `✅ ارسال و تأیید ${meta.name} (${ver}) • ` + new Date(savedAt).toLocaleTimeString();
+                showToast(`ارسال ${meta.name} روی شیت تأیید شد ✓`);
+              } else {
+                if (stEl) stEl.textContent = `ارسال ${meta.name} انجام شد (${ver}) • ` + new Date().toLocaleTimeString();
+              }
+            } catch (e2) {
+              if (stEl) stEl.textContent = `ارسال ${meta.name} انجام شد (تأیید دریافت نشد) • ` + new Date().toLocaleTimeString();
+            }
+          }, 1200);
+        } else if (stEl) {
+          stEl.textContent = `ارسال خودکار ${meta.name} • ` + new Date().toLocaleTimeString();
+        }
       } catch (err) {
+        if (stEl) stEl.textContent = "خطا در ارسال به Google Sheets — اتصال اینترنت و لینک /exec را بررسی کنید";
         if (!silent) showToast("خطا در ارسال به Google Sheets");
       }
     }
@@ -3227,8 +3258,8 @@
         if (syncedProfState.baseTemplate) prof.baseTemplate = syncedProfState.baseTemplate;
         if (Array.isArray(syncedProfState.recurringRules)) prof.recurringRules = syncedProfState.recurringRules;
         if (syncedProfState.extraTasks && typeof syncedProfState.extraTasks === "object") prof.extraTasks = syncedProfState.extraTasks;
-        if (syncedProfState.statuses && typeof syncedProfState.statuses === "object") prof.statuses = { ...prof.statuses, ...syncedProfState.statuses };
-        if (syncedProfState.skipReasons && typeof syncedProfState.skipReasons === "object") prof.skipReasons = { ...prof.skipReasons, ...syncedProfState.skipReasons };
+        if (syncedProfState.statuses && typeof syncedProfState.statuses === "object") prof.statuses = { ...syncedProfState.statuses };
+        if (syncedProfState.skipReasons && typeof syncedProfState.skipReasons === "object") prof.skipReasons = { ...syncedProfState.skipReasons };
         if (syncedProfState.wellness && typeof syncedProfState.wellness === "object") prof.wellness = { ...prof.wellness, ...syncedProfState.wellness };
         if (syncedProfState.reviews && typeof syncedProfState.reviews === "object") prof.reviews = { ...prof.reviews, ...syncedProfState.reviews };
         if (Array.isArray(syncedProfState.deadlines) && syncedProfState.deadlines.length) prof.deadlines = syncedProfState.deadlines;
@@ -3238,6 +3269,9 @@
             ...(prof.tradingSystem || {}),
             ...syncedProfState.tradingSystem
           };
+        }
+        if (syncedProfState.konkoor && syncedProfState.konkoor.days && typeof syncedProfState.konkoor.days === "object") {
+          prof.konkoor = { days: { ...((prof.konkoor && prof.konkoor.days) || {}), ...syncedProfState.konkoor.days } };
         }
       }
       if (sheetPkg) {
@@ -3257,23 +3291,40 @@
         if (sheetPkg.reviews) {
           Object.keys(sheetPkg.reviews).forEach(w => { prof.reviews[`2026-12::${w}`] = sheetPkg.reviews[w]; });
         }
+        if (sheetPkg.konkoorDays && typeof sheetPkg.konkoorDays === "object") {
+          if (!prof.konkoor) prof.konkoor = { days: {} };
+          if (!prof.konkoor.days) prof.konkoor.days = {};
+          Object.keys(sheetPkg.konkoorDays).forEach(dayKey => {
+            prof.konkoor.days[dayKey] = { ...(prof.konkoor.days[dayKey] || {}), ...sheetPkg.konkoorDays[dayKey] };
+          });
+        }
       }
     }
 
     async function pullFromGoogleSheet() {
-      if (!state.syncUrl) { showToast("ابتدا لینک Apps Script را وارد کنید"); return; }
+      const url = String(state.syncUrl || "").trim();
+      if (!url) { showToast("ابتدا لینک Apps Script را وارد کنید"); return; }
       const stEl = document.getElementById("syncStatusText");
+      if (stEl) stEl.textContent = "در حال دریافت اطلاعات پوریا و فاطره...";
       try {
-        const json = await callJsonp(state.syncUrl + (state.syncUrl.includes("?") ? "&" : "?") + "action=pull");
+        const json = await callJsonp(url + (url.includes("?") ? "&" : "?") + "action=pull&t=" + Date.now());
         if (json && json.status === "ok") {
           const syncedProfiles = (json.appSyncState && json.appSyncState.profiles) ? json.appSyncState.profiles : {};
           applySheetProfileData("pouriya", json.pouriya || (json.habitData ? json : null), syncedProfiles.pouriya);
           applySheetProfileData("fatereh", json.fatereh || null, syncedProfiles.fatereh);
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          updateMonthHeader();
           switchTab(state.activeTab || "today");
-          if (stEl) stEl.textContent = "دریافت کامل پوریا و فاطره انجام شد • " + new Date().toLocaleTimeString();
-          showToast("اطلاعات پوریا و فاطره از Google Sheets دریافت شد");
+          const ver = json.version || "قدیمی";
+          if (ver !== "v12") {
+            if (stEl) stEl.textContent = `⚠️ دریافت شد، اما اسکریپت روی نسخه ${ver} است! کد v12 را Deploy → New version کنید.`;
+            showToast("هشدار: نسخه Apps Script قدیمی است");
+          } else {
+            if (stEl) stEl.textContent = `✅ دریافت کامل پوریا و فاطره (${ver}) • ` + new Date().toLocaleTimeString();
+            showToast("اطلاعات پوریا و فاطره با موفقیت دریافت شد ✓");
+          }
         } else {
+          if (stEl) stEl.textContent = "خطا در پاسخ Google Sheets — کد v12 را Deploy کنید";
           showToast("خطا در دریافت از Google Sheets");
         }
       } catch (err) {
