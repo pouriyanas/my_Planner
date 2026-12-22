@@ -1,4 +1,4 @@
-const CACHE_NAME = 'planner-pwa-v11';
+const CACHE_NAME = 'planner-pwa-v12';
 const ASSETS = ['./index.html', './manifest.json'];
 self.addEventListener('install', (e) => {
   self.skipWaiting();

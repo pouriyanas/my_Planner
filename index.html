@@ -212,11 +212,11 @@
         <!-- Dual Progress Bars: Overall & Anki 699 -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
           <div class="space-y-1">
-            <div class="flex justify-between font-semibold"><span>پیشرفت کل ۱۲۰ روز (تیک ۵ درس)</span><span id="kkOverallPctTxt">0% (0/600)</span></div>
+            <div class="flex justify-between font-semibold"><span>پیشرفت کل ۱۲۰ روز (تسک‌های فعال)</span><span id="kkOverallPctTxt">0% (0/454)</span></div>
             <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden"><div id="kkOverallBar" class="h-2.5 rounded-full bg-[#1E3A34] transition-all" style="width:0%"></div></div>
           </div>
           <div class="space-y-1">
-            <div class="flex justify-between font-semibold"><span>پیشرفت لغات Anki (هدف: ۶۹۹ لغت)</span><span id="kkAnkiPctTxt">0 / 1150</span></div>
+            <div class="flex justify-between font-semibold"><span>پیشرفت لغات Anki (هدف: ۱٬۱۵۰ لغت)</span><span id="kkAnkiPctTxt">0 / 1150</span></div>
             <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden"><div id="kkAnkiBar" class="h-2.5 rounded-full bg-[#C89B3C] transition-all" style="width:0%"></div></div>
           </div>
         </div>
@@ -239,7 +239,7 @@
           </div>
           <div class="flex items-center gap-2">
             <span id="kkDailyMetaBadge" class="px-2.5 py-1 rounded-full bg-[#E8E2F4] text-[#3C2A63] font-bold">ماه 1 • هفته 1</span>
-            <button id="btnKkAllDoneDay" type="button" class="px-3 py-1 rounded-xl bg-[#D1E7DD] text-[#0F5132] font-bold">✓ تیک همه ۵ درس</button>
+            <button id="btnKkAllDoneDay" type="button" class="px-3 py-1 rounded-xl bg-[#D1E7DD] text-[#0F5132] font-bold">✓ تیک همه درس‌های امروز</button>
           </div>
         </div>
 
@@ -3604,9 +3604,7 @@
       switchTab("today"); showToast("اطلاعات بازنشانی شد");
     });
 
-    applyTheme();
-    updateMonthHeader();
-    switchTab(state.activeTab || "today");
+    // Initial boot moved to end of script (after Konkoor & Trading modules load) to prevent TDZ ReferenceError
   
 // Trading System Event Listeners
     document.addEventListener("click", (e) => {
@@ -4177,9 +4175,10 @@
       if (e.target.closest("#btnKkNextDay")) { activeKkDay = Math.min(120, activeKkDay + 1); renderKonkoor(); return; }
       if (e.target.closest("#btnKkAllDoneDay")) {
         const st = getKkDayState(activeKkDay);
-        KK_SUBJECTS.forEach(s => { st.done[s.key] = true; });
+        const actSubs = getKkActiveSubjects(KONKOOR_PLAN[activeKkDay - 1]);
+        actSubs.forEach(s => { st.done[s.key] = true; });
         syncKkSummaryTask(activeKkDay);
-        saveState(); renderKonkoor(); showToast(`تمام ۵ درس روز ${activeKkDay} تیک خورد ✓`);
+        saveState(); renderKonkoor(); showToast(`تمام ${actSubs.length} درس فعال روز ${activeKkDay} تیک خورد ✓`);
         return;
       }
       const jumpRow = e.target.closest("[data-kk-jump]");
@@ -4291,6 +4290,11 @@
     });
 
 
+  
+    // =================== INITIAL BOOT ===================
+    applyTheme();
+    updateMonthHeader();
+    switchTab(state.activeTab || "today");
   </script>
 </body>
 </html>
